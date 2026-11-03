@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Rustkins-Project/RustkinsActivity/blob/main/schemas/activity.schema.json",
+  "title": "Rustkins activity frontmatter",
+  "description": "Validation du frontmatter YAML d'un fichier activities/YYYY/MM/Profile/activity-*.md après conversion en objet JSON. Le corps Markdown n'est pas couvert.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "profile",
+    "author",
+    "agent",
+    "repository",
+    "type",
+    "status",
+    "work_item_id",
+    "started_at",
+    "updated_at",
+    "finished_at",
+    "pull_requests"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^activity-[A-Za-z0-9_-]+$",
+      "description": "Identifiant stable et idéalement unique dans tout le dépôt. Le nom de fichier doit être <id>.md."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "profile": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Nom du dossier de profil, sensible à la casse (ex. Timothy ou Alexis)."
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Login GitHub de la personne responsable ; ne pas déduire le login du nom du dossier."
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Client utilisé, par exemple codex, claude-code ou manual."
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[^/\\s]+/[^/\\s]+$",
+      "description": "Dépôt concerné au format owner/repo."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "quick_task",
+        "feature",
+        "bugfix",
+        "maintenance",
+        "documentation",
+        "research",
+        "other"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_progress",
+        "blocked",
+        "paused",
+        "completed",
+        "abandoned"
+      ]
+    },
+    "work_item_id": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "Identifiant Azure Boards, null pour une intervention sans ticket."
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "tracked_minutes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Temps réellement suivi, pas un temps déduit automatiquement de la session ou de l'écart entre dates."
+    },
+    "pull_requests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "uniqueItems": true
+    },
+    "related_docs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "uniqueItems": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "completed",
+              "abandoned"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "finished_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "finished_at": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}
