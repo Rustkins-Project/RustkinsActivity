@@ -13,8 +13,10 @@ RustkinsActivity/
 │       └── 11/
 │           ├── Timothy/
 │           │   └── activity-001.md       # Exemple de chemin, pas une activité réelle
-│           └── Alexis/
-│               └── activity-002.md       # Exemple de chemin, pas une activité réelle
+│           ├── Alexis/
+│           │   └── activity-002.md       # Exemple de chemin, pas une activité réelle
+│           └── Loick/
+│               └── activity-003.md       # Exemple de chemin, pas une activité réelle
 ├── schemas/
 │   └── activity.schema.json
 ├── templates/
@@ -23,7 +25,7 @@ RustkinsActivity/
     └── activity-workflow.md
 ```
 
-Les répertoires `activities/2026/11/Timothy/` et `activities/2026/11/Alexis/` sont initialisés avec un fichier `.gitkeep` : **aucune fausse activité n'est créée**. Ajouter automatiquement les autres mois et profils selon les besoins.
+Les répertoires `activities/2026/11/Timothy/`, `activities/2026/11/Alexis/` et `activities/2026/11/Loick/` sont initialisés avec un fichier `.gitkeep` : **aucune fausse activité n'est créée**. Ajouter automatiquement les autres mois et profils selon les besoins.
 
 ## Créer une activité
 
