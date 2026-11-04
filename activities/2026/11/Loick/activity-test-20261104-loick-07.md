@@ -1,0 +1,36 @@
+---
+id: "activity-test-20261104-loick-07"
+title: "[TEST] Corriger les autorisations du canal activités"
+profile: "Loick"
+author: "SOSZYNSKI"
+agent: "test-fixture"
+repository: "Rustkins-Project/RustkinsDiscordBot"
+type: "maintenance"
+status: "blocked"
+work_item_id: null
+started_at: "2026-11-02T09:07:00Z"
+updated_at: "2026-11-04T16:07:00Z"
+finished_at: null
+tracked_minutes: null
+pull_requests: []
+related_docs: []
+---
+
+# [TEST] Corriger les autorisations du canal activités
+
+## Résumé
+
+Scénario fictif destiné à tester le compte rendu d’activité Discord. Aucun travail réel ni ticket Azure Boards ne lui est associé.
+
+## Journal
+
+- 2026-11-02T09:07:00Z — Début simulé de l’intervention.
+- 2026-11-04T16:07:00Z — Mise à jour simulée pour tester le filtre et l’affichage du statut.
+
+## Blocages et dépendances
+
+Dépendance fictive pour tester le statut bloqué.
+
+## Résultat et vérifications
+
+Scénario fictif ouvert pour le rapport de test.
