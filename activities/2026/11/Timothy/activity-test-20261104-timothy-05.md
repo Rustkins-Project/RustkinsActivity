@@ -1,10 +1,10 @@
 ---
 id: "activity-test-20261104-timothy-05"
-title: "[TEST] Explorer la pagination des pull requests"
+title: "[TEST] Préparer le déploiement V0 sur une VM"
 profile: "Timothy"
 author: "T-Rogier"
 agent: "test-fixture"
-repository: "Rustkins-Project/RustkinsActivity"
+repository: "Rustkins-Project/RustkinsDocs"
 type: "research"
 status: "in_progress"
 work_item_id: null
@@ -13,24 +13,24 @@ updated_at: "2026-11-04T16:05:00Z"
 finished_at: null
 tracked_minutes: null
 pull_requests: []
-related_docs: []
+related_docs: ["https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md"]
 ---
 
-# [TEST] Explorer la pagination des pull requests
+# [TEST] Préparer le déploiement V0 sur une VM
 
 ## Résumé
 
-Scénario fictif destiné à tester le compte rendu d’activité Discord. Aucun travail réel ni ticket Azure Boards ne lui est associé.
+Scénario fictif Rustkins : Comparer les services API, scheduler, worker, PostgreSQL, RabbitMQ et RustFS sous Docker Compose. Référence : https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md. Aucun travail réel n'est déclaré.
 
 ## Journal
 
-- 2026-11-02T09:05:00Z — Début simulé de l’intervention.
-- 2026-11-04T16:05:00Z — Mise à jour simulée pour tester le filtre et l’affichage du statut.
+- 2026-11-02T09:05:00Z — Préparation simulée : Comparer les services API, scheduler, worker, PostgreSQL, RabbitMQ et RustFS sous Docker Compose.
+- 2026-11-04T16:05:00Z — Vérification envisagée : La topologie distingue le volume des logs, la base et le Docker Engine local.
 
 ## Blocages et dépendances
 
-Aucun blocage réel : données de démonstration.
+Aucun blocage réel ; cette fiche est un jeu de test.
 
 ## Résultat et vérifications
 
-Scénario fictif ouvert pour le rapport de test.
+Résultat attendu dans ce scénario : Plan de déploiement mononœud décrit. Aucun travail réel n'est déclaré.

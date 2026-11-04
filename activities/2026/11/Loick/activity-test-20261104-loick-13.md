@@ -1,10 +1,10 @@
 ---
 id: "activity-test-20261104-loick-13"
-title: "[TEST] Archiver un ancien test de publication"
+title: "[TEST] Archiver l'essai de cache de pipeline V0"
 profile: "Loick"
 author: "SOSZYNSKI"
 agent: "test-fixture"
-repository: "Rustkins-Project/RustkinsDiscordBot"
+repository: "Rustkins-Project/RustkinsDocs"
 type: "maintenance"
 status: "completed"
 work_item_id: null
@@ -13,24 +13,24 @@ updated_at: "2026-11-02T17:00:00Z"
 finished_at: "2026-11-02T17:00:00Z"
 tracked_minutes: null
 pull_requests: []
-related_docs: []
+related_docs: ["https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md"]
 ---
 
-# [TEST] Archiver un ancien test de publication
+# [TEST] Archiver l'essai de cache de pipeline V0
 
 ## Résumé
 
-Scénario fictif destiné à tester le compte rendu d’activité Discord. Aucun travail réel ni ticket Azure Boards ne lui est associé.
+Scénario fictif Rustkins : Évaluer l'invalidation des sorties de jobs par clés de cache. Référence : https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md. Aucun travail réel n'est déclaré.
 
 ## Journal
 
-- 2026-11-02T09:13:00Z — Début simulé de l’intervention.
-- 2026-11-02T17:00:00Z — Mise à jour simulée pour tester le filtre et l’affichage du statut.
+- 2026-11-02T09:13:00Z — Préparation simulée : Évaluer l'invalidation des sorties de jobs par clés de cache.
+- 2026-11-02T17:00:00Z — Vérification envisagée : Le cache n'est pas retenu dans le socle V0.
 
 ## Blocages et dépendances
 
-Aucun blocage réel : données de démonstration.
+Aucun blocage réel ; cette fiche est un jeu de test.
 
 ## Résultat et vérifications
 
-Scénario fictif terminé, sans changement de code réel.
+Résultat simulé : Note de simulation historique classée. Aucun livrable ni test réel n'est attesté.

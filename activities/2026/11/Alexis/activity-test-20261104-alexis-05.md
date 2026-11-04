@@ -1,10 +1,10 @@
 ---
 id: "activity-test-20261104-alexis-05"
-title: "[TEST] Étudier les limites de taille des messages"
+title: "[TEST] Étudier la normalisation du YAML version 2"
 profile: "Alexis"
 author: "SNEAXIII"
 agent: "test-fixture"
-repository: "Rustkins-Project/RustkinsActivity"
+repository: "Rustkins-Project/RustkinsDocs"
 type: "research"
 status: "in_progress"
 work_item_id: null
@@ -13,24 +13,24 @@ updated_at: "2026-11-04T16:05:00Z"
 finished_at: null
 tracked_minutes: null
 pull_requests: []
-related_docs: []
+related_docs: ["https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/specifications/pipeline/yaml-v2.md"]
 ---
 
-# [TEST] Étudier les limites de taille des messages
+# [TEST] Étudier la normalisation du YAML version 2
 
 ## Résumé
 
-Scénario fictif destiné à tester le compte rendu d’activité Discord. Aucun travail réel ni ticket Azure Boards ne lui est associé.
+Scénario fictif Rustkins : Comparer le format V1 aux entités PipelineVersion, jobs et steps immuables. Référence : https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/specifications/pipeline/yaml-v2.md. Aucun travail réel n'est déclaré.
 
 ## Journal
 
-- 2026-11-02T09:05:00Z — Début simulé de l’intervention.
-- 2026-11-04T16:05:00Z — Mise à jour simulée pour tester le filtre et l’affichage du statut.
+- 2026-11-02T09:05:00Z — Préparation simulée : Comparer le format V1 aux entités PipelineVersion, jobs et steps immuables.
+- 2026-11-04T16:05:00Z — Vérification envisagée : La configuration enregistrée ne change plus durant un PipelineRun.
 
 ## Blocages et dépendances
 
-Aucun blocage réel : données de démonstration.
+Aucun blocage réel ; cette fiche est un jeu de test.
 
 ## Résultat et vérifications
 
-Scénario fictif ouvert pour le rapport de test.
+Résultat attendu dans ce scénario : Plan de normalisation vers PipelineVersion établi. Aucun travail réel n'est déclaré.

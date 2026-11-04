@@ -1,10 +1,10 @@
 ---
 id: "activity-test-20261104-timothy-12"
-title: "[TEST] Abandonner un essai de regroupement des alertes"
+title: "[TEST] Écarter les dépôts Git privés du périmètre V0"
 profile: "Timothy"
 author: "T-Rogier"
 agent: "test-fixture"
-repository: "Rustkins-Project/RustkinsActivity"
+repository: "Rustkins-Project/RustkinsDocs"
 type: "research"
 status: "abandoned"
 work_item_id: null
@@ -13,24 +13,24 @@ updated_at: "2026-11-04T18:12:00Z"
 finished_at: "2026-11-04T18:12:00Z"
 tracked_minutes: null
 pull_requests: []
-related_docs: []
+related_docs: ["https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md"]
 ---
 
-# [TEST] Abandonner un essai de regroupement des alertes
+# [TEST] Écarter les dépôts Git privés du périmètre V0
 
 ## Résumé
 
-Scénario fictif destiné à tester le compte rendu d’activité Discord. Aucun travail réel ni ticket Azure Boards ne lui est associé.
+Scénario fictif Rustkins : Examiner l'authentification Git nécessaire aux dépôts privés. Référence : https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md. Aucun travail réel n'est déclaré.
 
 ## Journal
 
-- 2026-11-04T09:12:00Z — Début simulé de l’intervention.
-- 2026-11-04T18:12:00Z — Mise à jour simulée pour tester le filtre et l’affichage du statut.
+- 2026-11-04T09:12:00Z — Préparation simulée : Examiner l'authentification Git nécessaire aux dépôts privés.
+- 2026-11-04T18:12:00Z — Vérification envisagée : La V0 se limite aux dépôts publics selon la feuille de route.
 
 ## Blocages et dépendances
 
-Aucun blocage réel : données de démonstration.
+Aucun blocage réel ; cette fiche est un jeu de test.
 
 ## Résultat et vérifications
 
-Scénario fictif terminé, sans changement de code réel.
+Piste simulée abandonnée : Piste simulée abandonnée au profit du périmètre public V0. Aucun travail réel n'a été engagé.

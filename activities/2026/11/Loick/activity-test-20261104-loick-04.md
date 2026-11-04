@@ -1,10 +1,10 @@
 ---
 id: "activity-test-20261104-loick-04"
-title: "[TEST] Nettoyer la configuration de test"
+title: "[TEST] Préparer la persistance des logs dans RustFS"
 profile: "Loick"
 author: "SOSZYNSKI"
 agent: "test-fixture"
-repository: "Rustkins-Project/RustkinsDiscordBot"
+repository: "Rustkins-Project/RustkinsDocs"
 type: "maintenance"
 status: "in_progress"
 work_item_id: null
@@ -13,24 +13,24 @@ updated_at: "2026-11-04T16:04:00Z"
 finished_at: null
 tracked_minutes: null
 pull_requests: []
-related_docs: []
+related_docs: ["https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md"]
 ---
 
-# [TEST] Nettoyer la configuration de test
+# [TEST] Préparer la persistance des logs dans RustFS
 
 ## Résumé
 
-Scénario fictif destiné à tester le compte rendu d’activité Discord. Aucun travail réel ni ticket Azure Boards ne lui est associé.
+Scénario fictif Rustkins : Relier la sortie stdout et stderr du job à un flux stocké durablement. Référence : https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md. Aucun travail réel n'est déclaré.
 
 ## Journal
 
-- 2026-11-02T09:04:00Z — Début simulé de l’intervention.
-- 2026-11-04T16:04:00Z — Mise à jour simulée pour tester le filtre et l’affichage du statut.
+- 2026-11-02T09:04:00Z — Préparation simulée : Relier la sortie stdout et stderr du job à un flux stocké durablement.
+- 2026-11-04T16:04:00Z — Vérification envisagée : Une référence de logs est conservée en base pour une lecture après exécution.
 
 ## Blocages et dépendances
 
-Aucun blocage réel : données de démonstration.
+Aucun blocage réel ; cette fiche est un jeu de test.
 
 ## Résultat et vérifications
 
-Scénario fictif ouvert pour le rapport de test.
+Résultat attendu dans ce scénario : Parcours de stockage des logs décrit. Aucun travail réel n'est déclaré.

@@ -1,11 +1,11 @@
 ---
 id: "activity-test-20261104-timothy-13"
-title: "[TEST] Archiver un ancien essai de journalisation"
+title: "[TEST] Archiver l'option sidecars pour la V0"
 profile: "Timothy"
 author: "T-Rogier"
 agent: "test-fixture"
-repository: "Rustkins-Project/RustkinsDiscordBot"
-type: "maintenance"
+repository: "Rustkins-Project/RustkinsDocs"
+type: "documentation"
 status: "completed"
 work_item_id: null
 started_at: "2026-11-02T09:13:00Z"
@@ -13,24 +13,24 @@ updated_at: "2026-11-02T17:00:00Z"
 finished_at: "2026-11-02T17:00:00Z"
 tracked_minutes: null
 pull_requests: []
-related_docs: []
+related_docs: ["https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md"]
 ---
 
-# [TEST] Archiver un ancien essai de journalisation
+# [TEST] Archiver l'option sidecars pour la V0
 
 ## Résumé
 
-Scénario fictif destiné à tester le compte rendu d’activité Discord. Aucun travail réel ni ticket Azure Boards ne lui est associé.
+Scénario fictif Rustkins : Comparer les services annexes aux conteneurs de job simples. Référence : https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md. Aucun travail réel n'est déclaré.
 
 ## Journal
 
-- 2026-11-02T09:13:00Z — Début simulé de l’intervention.
-- 2026-11-02T17:00:00Z — Mise à jour simulée pour tester le filtre et l’affichage du statut.
+- 2026-11-02T09:13:00Z — Préparation simulée : Comparer les services annexes aux conteneurs de job simples.
+- 2026-11-02T17:00:00Z — Vérification envisagée : Les sidecars et leurs healthchecks sont hors périmètre V0.
 
 ## Blocages et dépendances
 
-Aucun blocage réel : données de démonstration.
+Aucun blocage réel ; cette fiche est un jeu de test.
 
 ## Résultat et vérifications
 
-Scénario fictif terminé, sans changement de code réel.
+Résultat simulé : Note de périmètre simulée classée. Aucun livrable ni test réel n'est attesté.

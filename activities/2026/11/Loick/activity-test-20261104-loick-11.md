@@ -1,10 +1,10 @@
 ---
 id: "activity-test-20261104-loick-11"
-title: "[TEST] Documenter les cas de reprise"
+title: "[TEST] Définir l'idempotence du worker V1"
 profile: "Loick"
 author: "SOSZYNSKI"
 agent: "test-fixture"
-repository: "Rustkins-Project/RustkinsActivity"
+repository: "Rustkins-Project/RustkinsDocs"
 type: "documentation"
 status: "completed"
 work_item_id: null
@@ -13,24 +13,24 @@ updated_at: "2026-11-04T18:11:00Z"
 finished_at: "2026-11-04T18:11:00Z"
 tracked_minutes: null
 pull_requests: []
-related_docs: []
+related_docs: ["https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/architecture/components/worker/09-worker-architecture.md"]
 ---
 
-# [TEST] Documenter les cas de reprise
+# [TEST] Définir l'idempotence du worker V1
 
 ## Résumé
 
-Scénario fictif destiné à tester le compte rendu d’activité Discord. Aucun travail réel ni ticket Azure Boards ne lui est associé.
+Scénario fictif Rustkins : Préciser le contrôle d'état avant ACK d'un message de JobRun. Référence : https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/architecture/components/worker/09-worker-architecture.md. Aucun travail réel n'est déclaré.
 
 ## Journal
 
-- 2026-11-04T09:11:00Z — Début simulé de l’intervention.
-- 2026-11-04T18:11:00Z — Mise à jour simulée pour tester le filtre et l’affichage du statut.
+- 2026-11-04T09:11:00Z — Préparation simulée : Préciser le contrôle d'état avant ACK d'un message de JobRun.
+- 2026-11-04T18:11:00Z — Vérification envisagée : Une livraison RabbitMQ dupliquée ne relance pas un conteneur déjà terminé.
 
 ## Blocages et dépendances
 
-Aucun blocage réel : données de démonstration.
+Aucun blocage réel ; cette fiche est un jeu de test.
 
 ## Résultat et vérifications
 
-Scénario fictif terminé, sans changement de code réel.
+Résultat simulé : Invariant d'idempotence simulé consigné. Aucun livrable ni test réel n'est attesté.

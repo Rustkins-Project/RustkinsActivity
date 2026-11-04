@@ -1,10 +1,10 @@
 ---
 id: "activity-test-20261104-timothy-01"
-title: "[TEST] Préparer les commandes de suivi Discord"
+title: "[TEST] Cadrer la création d'un projet Rustkins V0"
 profile: "Timothy"
 author: "T-Rogier"
 agent: "test-fixture"
-repository: "Rustkins-Project/RustkinsDiscordBot"
+repository: "Rustkins-Project/RustkinsDocs"
 type: "feature"
 status: "in_progress"
 work_item_id: null
@@ -13,24 +13,24 @@ updated_at: "2026-11-04T16:01:00Z"
 finished_at: null
 tracked_minutes: null
 pull_requests: []
-related_docs: []
+related_docs: ["https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md"]
 ---
 
-# [TEST] Préparer les commandes de suivi Discord
+# [TEST] Cadrer la création d'un projet Rustkins V0
 
 ## Résumé
 
-Scénario fictif destiné à tester le compte rendu d’activité Discord. Aucun travail réel ni ticket Azure Boards ne lui est associé.
+Scénario fictif Rustkins : Décrire l'association d'un projet à un dépôt Git public et à un fichier sous .rustkins/. Référence : https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md. Aucun travail réel n'est déclaré.
 
 ## Journal
 
-- 2026-11-02T09:01:00Z — Début simulé de l’intervention.
-- 2026-11-04T16:01:00Z — Mise à jour simulée pour tester le filtre et l’affichage du statut.
+- 2026-11-02T09:01:00Z — Préparation simulée : Décrire l'association d'un projet à un dépôt Git public et à un fichier sous .rustkins/.
+- 2026-11-04T16:01:00Z — Vérification envisagée : Le projet conserve l'URL du dépôt et le chemin du pipeline sans accepter de dépôt privé en V0.
 
 ## Blocages et dépendances
 
-Aucun blocage réel : données de démonstration.
+Aucun blocage réel ; cette fiche est un jeu de test.
 
 ## Résultat et vérifications
 
-Scénario fictif ouvert pour le rapport de test.
+Résultat attendu dans ce scénario : Contrat de création de projet et erreurs de saisie décrits. Aucun travail réel n'est déclaré.

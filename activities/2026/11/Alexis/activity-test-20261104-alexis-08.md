@@ -1,11 +1,11 @@
 ---
 id: "activity-test-20261104-alexis-08"
-title: "[TEST] Reprendre la revue des états du journal"
+title: "[TEST] Reprendre la liste des pipelines et des runs"
 profile: "Alexis"
 author: "SNEAXIII"
 agent: "test-fixture"
-repository: "Rustkins-Project/RustkinsActivity"
-type: "documentation"
+repository: "Rustkins-Project/RustkinsDocs"
+type: "feature"
 status: "paused"
 work_item_id: null
 started_at: "2026-11-02T09:08:00Z"
@@ -13,24 +13,24 @@ updated_at: "2026-11-04T16:08:00Z"
 finished_at: null
 tracked_minutes: null
 pull_requests: []
-related_docs: []
+related_docs: ["https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md"]
 ---
 
-# [TEST] Reprendre la revue des états du journal
+# [TEST] Reprendre la liste des pipelines et des runs
 
 ## Résumé
 
-Scénario fictif destiné à tester le compte rendu d’activité Discord. Aucun travail réel ni ticket Azure Boards ne lui est associé.
+Scénario fictif Rustkins : Décrire les vues minimales de l'interface Rustkins V0. Référence : https://github.com/Rustkins-Project/RustkinsDocs/blob/main/docs/versions/v0/overview.md. Aucun travail réel n'est déclaré.
 
 ## Journal
 
-- 2026-11-02T09:08:00Z — Début simulé de l’intervention.
-- 2026-11-04T16:08:00Z — Mise à jour simulée pour tester le filtre et l’affichage du statut.
+- 2026-11-02T09:08:00Z — Préparation simulée : Décrire les vues minimales de l'interface Rustkins V0.
+- 2026-11-04T16:08:00Z — Vérification envisagée : La liste donne l'état du run et ouvre son détail sans supposer de logs temps réel.
 
 ## Blocages et dépendances
 
-Aucun blocage réel : données de démonstration.
+Pause simulée : Maquette d'interface de démonstration en attente. La reprise n'est pas planifiée.
 
 ## Résultat et vérifications
 
-Scénario fictif ouvert pour le rapport de test.
+Résultat attendu dans ce scénario : Parcours de navigation V0 défini. Aucun travail réel n'est déclaré.
