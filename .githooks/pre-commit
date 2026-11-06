@@ -1,0 +1,13 @@
+#!/bin/sh
+# Git passe les fichiers indexés au validateur, jamais les modifications non indexées.
+set -eu
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+if ! command -v cargo >/dev/null 2>&1; then
+    echo "RustkinsActivity: cargo introuvable. Installez Rust pour activer la validation." >&2
+    exit 1
+fi
+
+exec cargo run --quiet --manifest-path "$root/Cargo.toml" -- validate --staged
