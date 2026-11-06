@@ -1,0 +1,5 @@
+# Fichiers produits par Cargo
+/target/
+
+# Fichiers personnels
+.DS_Store
