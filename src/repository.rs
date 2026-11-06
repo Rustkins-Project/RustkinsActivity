@@ -180,7 +180,7 @@ pub fn setup_hook(root: &Path) -> Result<(), String> {
     if !root.join(".githooks/pre-commit").is_file() {
         return Err("hook .githooks/pre-commit introuvable".into());
     }
-    let current = git_optional(root, &["config", "--local", "--get", "core.hooksPath"])
+    let current = git_optional(root, &["config", "--get", "core.hooksPath"])
         .map(|text| String::from_utf8_lossy(&text).trim().to_owned());
     if let Some(existing) = current.as_deref() {
         if existing != ".githooks" {
