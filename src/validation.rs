@@ -203,8 +203,11 @@ pub fn validate_update(
     // The journal must never rewrite previous entries.
     let old_journal = before.section("Journal").trim_end();
     let new_journal = after.section("Journal").trim_end();
-    if !new_journal.starts_with(old_journal) {
-        errors.push("les entrées précédentes du Journal doivent être préservées".into());
+    let appended = new_journal.strip_prefix(old_journal);
+    if !matches!(appended, Some("") | Some("\n" | "\r\n"))
+        && !appended.is_some_and(|suffix| suffix.starts_with('\n'))
+    {
+        errors.push("les entrées précédentes du Journal doivent être préservées sans réécriture".into());
     }
     if before.section("Résumé") != after.section("Résumé") && old_journal == new_journal {
         errors.push("modifier le Résumé nécessite une trace dans le Journal".into());
