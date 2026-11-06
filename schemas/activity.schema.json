@@ -11,7 +11,7 @@
     "profile",
     "author",
     "agent",
-    "repository",
+    "repositories",
     "type",
     "status",
     "work_item_id",
@@ -46,10 +46,15 @@
       "minLength": 1,
       "description": "Client utilisé, par exemple codex, claude-code ou manual."
     },
-    "repository": {
-      "type": "string",
-      "pattern": "^[^/\\s]+/[^/\\s]+$",
-      "description": "Dépôt concerné au format owner/repo."
+    "repositories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[^/\\\\s]+/[^/\\\\s]+$"
+      },
+      "description": "Dépôts concernés par l'intervention au format owner/repo, au moins un et sans doublons."
     },
     "type": {
       "type": "string",

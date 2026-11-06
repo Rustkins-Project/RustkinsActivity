@@ -4,7 +4,8 @@ title: "Décrire l'intervention"
 profile: "Timothy"
 author: "github-login"
 agent: "codex"
-repository: "Rustkins-Project/Rustkins"
+repositories:
+  - "Rustkins-Project/RustkinsActivity"
 type: "feature"
 status: "in_progress"
 work_item_id: null

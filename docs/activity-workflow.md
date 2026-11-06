@@ -1,86 +1,76 @@
-# Format et workflow des activités
+# Format et cycle de vie des activités
 
-## 1. Rôle du dépôt
+## 1. Périmètre et sources de vérité
 
-RustkinsActivity est le **journal des interventions** de l'équipe et des agents Codex / Claude Code. Il complète Azure Boards sans le dupliquer.
+RustkinsActivity journalise des **interventions effectives**, non des work items. Azure Boards porte le backlog, les User Stories, Tasks, Bugs, sprints, états et validations officiels ; GitHub porte code, commits et PR ; RustkinsDocs porte spécifications, ADR et conventions ; RustkinsDiscordBot publie des récapitulatifs depuis `main`.
 
-- **Azure Boards** : source de vérité pour Epics, Features, User Stories, Tasks, Bugs, états officiels, assignations, itérations et KPI.
-- **GitHub** : source de vérité pour code, commits et pull requests.
-- **RustkinsDocs** : spécifications, décisions validées et connaissances partagées.
-- **RustkinsActivity** : contexte, chronologie, résultats et blocages des interventions.
+Une activité = une intervention cohérente, un responsable humain, un objectif évolutif et un résultat identifiable. Elle peut concerner **plusieurs dépôts et plusieurs PR**, plusieurs sessions IA et plusieurs jours. Elle n'est pas une session, un ticket Azure ni une PR. Une Task Azure peut avoir plusieurs activités, y compris de personnes différentes. Une activité peut n'avoir aucun ticket.
 
-Une activité peut être liée à un work item Azure, mais n'a pas besoin de l'être. Un work item peut être lié à plusieurs activités successives ou parallèles.
+## 2. Format, identité et emplacement
 
-## 2. Chemin, profil et identifiant
+- Chemin stable : `activities/YYYY/MM/<Profil>/<id>.md` ; `YYYY/MM` = mois de **début UTC**. Ne jamais déplacer une activité lors du changement de mois.
+- `profile` : identifiant humain du dossier (`Timothy`, `Alexis`, `Loick`), `author` : login GitHub de ce responsable, différent de l'identité de l'agent. `agent` désigne le client de création (`codex`, `claude-code` ou `manual`) ; un autre agent peut poursuivre sans le remplacer.
+- `id` globalement stable (`activity-<UUID>` ou `activity-<ULID>`), nom du fichier = `<id>.md`.
+- `repositories` : **tableau obligatoire non vide**, contenant les dépôts `owner/repo` concernés ; modifier cette liste pendant l'intervention si son périmètre évolue. Aucun dépôt principal imposé.
+- `work_item_id` : identifiant du work item Azure principal ou `null` ; privilégier la Task, puis le Bug, ou l'US directement en l'absence de Task.
+- `pull_requests` et `related_docs` : listes d'URL. Les commits additionnels peuvent être référencés dans le journal ; une même PR peut être liée à plusieurs activités.
+- `tracked_minutes` : `null` sans mesure réelle ; aucune durée déduite de l'écart entre timestamps.
+- Le schéma `schemas/activity.schema.json` valide le **frontmatter après parsing YAML**. Le contrôle du chemin, de l'unicité, des sections Markdown, des timestamps entre eux et des transitions est complémentaire.
 
-Format : `activities/YYYY/MM/<Profil>/<id>.md`
+Sections existantes à conserver : `Résumé`, `Journal`, `Blocages et dépendances`, `Résultat et vérifications`. Dans le Résumé, préciser l'objectif actuel, le périmètre et la condition de fin (forme courte pour une quick task). Une évolution d'objectif modifie le Résumé **et** ajoute une entrée au Journal expliquant le changement.
 
-Exemples de chemins : `activities/2026/11/Timothy/activity-001.md` et `activities/2026/11/Alexis/activity-002.md`. Ce sont des illustrations ; ne pas créer d'activités fictives.
+## 3. Types et états
 
-- `YYYY/MM` représente le mois de **début** de l'activité, en UTC. Le fichier ne change pas de dossier si l'activité se prolonge un autre mois.
-- `<Profil>` est le nom stable du dossier de la personne (ex. `Timothy`, `Alexis`) ; il doit correspondre exactement au champ `profile`.
-- `author` contient le **login GitHub réel** de cette personne, qui peut être différent de son profil lisible.
-- `id` ne change jamais. Pour éviter des doublons entre profils ou mois, utiliser de préférence `activity-<UUID>` ou `activity-<ULID>`. La forme courte `activity-001` est réservée aux exemples si l'unicité globale n'est pas assurée.
-- Le nom du fichier doit être exactement `<id>.md`. Le chemin complet demeure la référence la plus fiable pour retrouver une activité.
-- Les dossiers n'existent dans Git que s'ils contiennent un fichier ; les profils initiaux ont donc un `.gitkeep`.
+Types existants : `quick_task`, `feature`, `bugfix`, `maintenance`, `documentation`, `research`, `other`.
 
-## 3. Frontmatter et validation
-
-Chaque fichier est un Markdown avec un **frontmatter YAML** délimité par `---`, suivi de sections libres.
-
-Le contrat formel est `schemas/activity.schema.json` (JSON Schema Draft 2020-12). Il valide les métadonnées **après extraction/parsing du YAML** ; il ne valide pas à lui seul les sections Markdown, la correspondance chemin/profil/identifiant, l'ordre réel des timestamps ou l'existence des URLs et work items.
-
-Champs principaux :
-
-| Champ | Signification |
+| Statut | Sens et condition |
 | --- | --- |
-| `id`, `title`, `profile`, `author` | Identité de l'activité et responsable |
-| `agent`, `repository`, `type` | Contexte de réalisation |
-| `status` | État propre à l'activité, indépendant d'Azure |
-| `work_item_id` | ID numérique Azure Boards ou `null` |
-| `started_at`, `updated_at`, `finished_at` | Dates ISO 8601 avec fuseau horaire (UTC conseillé) |
-| `tracked_minutes` | Durée réellement suivie, facultative (`null` par défaut) |
-| `pull_requests`, `related_docs` | URLs de références, vides au départ |
+| `in_progress` | Intervention engagée ; une fin de session IA ne change pas cet état |
+| `paused` | Suspension volontaire, motif et condition de reprise consignés |
+| `blocked` | Dépendance bloquante, action/réponse attendue consignée |
+| `completed` | Objectif **du périmètre de cette activité** atteint, livrable publié et vérifications factuelles documentées |
+| `abandoned` | Intervention arrêtée avant d'atteindre son objectif, motif et bilan documentés |
 
-`finished_at` reste `null` pour les états non terminaux. Il est requis pour `completed` et `abandoned`. Mettre à jour `updated_at` lors d'une modification significative.
+Transiter entre `in_progress`, `paused` et `blocked` selon la situation réelle ; ces trois états peuvent mener à `completed` ou `abandoned`. Pour les deux états terminaux, `finished_at` est obligatoire ; il doit rester `null` autrement. `updated_at` reflète une publication significative et doit être chronologiquement cohérent.
 
-## 4. Types et états
+**Immutabilité totale** : après publication de `completed` ou `abandoned`, aucune édition, ajout de référence, correction, réouverture ou changement de statut n'est permis par le workflow normal. Une nouvelle intervention ou un erratum exige une nouvelle activité liée à l'ancienne. Les incidents légaux/sécurité relèvent d'une procédure administrative exceptionnelle hors cycle normal.
 
-Types : `quick_task` (petite intervention), `feature`, `bugfix`, `maintenance`, `documentation`, `research`, `other`.
+## 4. Recherche, création et reprise
 
-États et transitions recommandées :
+1. Identifier le profil humain, les dépôts et l'objectif. Synchroniser le clone de lecture quand il est dans un état sûr.
+2. **Avant de créer**, rechercher d'abord les brouillons locaux non publiés du profil, puis les activités publiées et non terminales ; les activités terminales sont consultables comme contexte mais non réutilisables.
+3. Critères de rapprochement : ID explicite, même responsable, objectif/périmètre, contexte récent, dépôts, work item et PR associés. **Ni le même work item, ni le même dépôt ne signifient automatiquement la même activité.**
+4. Une correspondance claire est **reprise automatiquement** par Codex ou Claude Code, même si l'agent de création est différent ; plusieurs correspondances crédibles nécessitent une question humaine ; aucune correspondance : créer.
+5. Une activité significative est créée et publiée `in_progress` au démarrage ; une intervention très courte peut être publiée directement `completed` avec les dates et preuves réelles. La fin d'une conversation IA n'est pas une clôture.
+6. Lors d'une reprise de `paused`, revenir à `in_progress` si le travail reprend ; pour `blocked` vérifier le déblocage avant transition. Si le blocage demeure, conserver `blocked` et enregistrer la situation utile.
+7. Une modification d'objectif **cohérente** est autorisée tant que l'activité est ouverte, avec trace dans le journal. Un objectif indépendant mérite une nouvelle activité.
+8. Ne pas créer de nouvelle User Story Azure sans validation humaine explicite. Une petite activité peut rester sans ticket. La clôture d'une activité ne change **jamais automatiquement** l'état du work item.
 
-| État | Usage |
-| --- | --- |
-| `in_progress` | Intervention en cours |
-| `blocked` | Intervention bloquée par une dépendance ou une décision |
-| `paused` | Intervention volontairement mise en attente |
-| `completed` | Intervention achevée et vérifiée |
-| `abandoned` | Intervention abandonnée avec raison documentée |
+La recherche s'effectue lors de la création ou de la reprise. **Aucune deuxième recherche sémantique de doublons sous verrou à la publication** n'est prévue. La transaction conserve néanmoins ses contrôles techniques de version et de non-écrasement.
 
-Une intervention `blocked` ou `paused` peut revenir à `in_progress`. Une activité terminée est normalement immuable, sauf correction justifiée du journal. Les critères exacts de *Definition of Done* Azure seront définis séparément.
+## 5. Fin d'intervention, reviews et dépendances
 
-## 5. Cycle de vie recommandé
+La condition de fin est définie au démarrage et peut évoluer avec un journal explicatif. **Par défaut**, `completed` signifie que le travail de l'intervention est accompli, ses vérifications ont réellement eu lieu (ou leurs limites sont déclarées), et le livrable attendu a été publié (par exemple une PR ouverte) ; **merge et review ne sont pas attendus** sauf si explicitement inclus dans l'objectif.
 
-1. **Démarrage** : rechercher une activité existante correspondant au travail et consulter Azure Boards si le sujet justifie un ticket. Le skill peut déterminer si une Task ou Bug est nécessaire, mais doit rechercher un élément existant avant d'en créer un.
-2. **Besoin absent du backlog** : si une nouvelle User Story est proposée, demander explicitement une validation humaine avant de la créer.
-3. **Création du journal** : générer une fiche à partir du template ; renseigner identité, contexte, dates et lien Azure éventuel. Les petites interventions peuvent rester sans ticket.
-4. **Développement** : compléter le journal avec les étapes significatives, résultats de tests, décisions ou blocages ; référencer les PR. Ne pas publier une retranscription complète des échanges IA.
-5. **Pause ou blocage** : conserver l'activité ouverte, expliciter la cause et les prochaines actions.
-6. **Fin d'intervention** : vérifier le résultat et passer l'activité à `completed` ou `abandoned`, avec `finished_at`. La fin d'une conversation ou d'un tour d'agent ne déclenche pas automatiquement cette transition.
-7. **Azure Boards** : ne clôturer une Task ou une User Story qu'après vérification de sa Definition of Done et des critères d'acceptation propres à ce work item. Une activité achevée ne suffit pas.
-8. **Restitution** : le bot pourra lire les journaux et les données Azure pour produire des récapitulatifs sans considérer les journaux comme le backlog officiel.
+- Si la review intervient **après** clôture et demande un nouveau travail : nouvelle activité, référence à l'ancienne et éventuellement à la même PR/work item. Ne jamais modifier la fiche terminale.
+- Si review et merge faisaient partie du périmètre initial : conserver l'activité ouverte durant l'attente, puis compléter le journal jusqu'au livrable convenu.
+- La simple approbation d'une PR ne nécessite pas systématiquement une activité. Une revue technique significative peut faire l'objet d'une activité du reviewer.
+- Une question Discord bloquante entraîne `blocked` si l'intervention ne peut pas avancer ; consigner la question et le prochain geste. Réponse reçue ≠ transition automatique si elle n'est pas vérifiée.
+- `abandoned` nécessite une justification et le bilan du travail déjà réalisé, sans prétendre avoir livré l'objectif.
 
-## 6. Règles de publication et de synchronisation
+La validation d'une Task/US suit les règles de RustkinsDocs/Azure Boards ; les statuts d'activité sont indépendants et ne constituent jamais une preuve suffisante de DoD ou de Sprint Review.
 
-- Utiliser des clones de lecture mis à jour par `git pull --ff-only` au début d'une session et éventuellement de façon périodique. Ne pas lancer de pull automatique dans un arbre de travail contenant des changements non publiés.
-- Ne jamais pousser de force sur une branche partagée ni écraser silencieusement une modification concurrente.
-- La politique de publication des activités (**PR systématique, PR ouverte pendant l'intervention, ou écriture contrôlée sur une branche commune**) reste à choisir avec l'équipe. Ce dépôt n'impose pas encore de politique automatique.
-- Les scripts et skills devront éviter de créer deux fiches pour la même intervention, et gérer les conflits ou les échecs Git sans annoncer faussement une écriture réussie.
-- Un contrôle CI pourra ultérieurement valider le YAML, le schéma, le profil, l'emplacement du fichier et les rubriques obligatoires.
+## 6. Publication Git : politique hybride retenue
 
-## 7. Confidentialité et temps passé
+- **Fiches sous `activities/**` : push direct sur `main` après validation locale ; **modifications structurelles** (`schemas/`, `templates/`, `docs/`, `README.md`, scripts, hooks) : branche dédiée + PR et revue humaine. Pas de CI ni de protection de branche complexe imposée pour le moment.
+- Un clone RustkinsActivity par développeur, partagé par Codex et Claude Code. Préparation des brouillons **en dehors du clone** ; verrou interprocessus **court**, unique au clone, détenu pour toute la transaction `fetch/pull → application → validation → commit → push → confirmation`. Pas de pull automatique toutes les minutes.
+- Ne pas éditer directement le clone pour les opérations ordinaires. Prévalidation hors verrou ; sous verrou, vérifier un état Git utilisable, récupérer `origin/main`, effectuer le fast-forward, contrôler la version ciblée, appliquer l'opération, stage ciblé, valider puis commit et push immédiat.
+- Pas de `git add .` aveugle, `--no-verify`, `reset --hard` automatique ni `push --force`. En cas de modifications locales inconnues ou rebase/merge en cours : arrêt conservateur ; en cas de push concurrent entre postes : récupération contrôlée ou conflit explicite.
+- Les hooks Git locaux sont facultatifs pour Git, **obligatoires par convention pour les agents** une fois installés par le setup ; les contrôles doivent être appelables aussi directement, notamment après récupération de push. Une GitHub Action après push ne bloquerait pas ce push ; ce compromis est assumé.
+- Un commit local n'est pas une publication. Seule la présence vérifiée du commit sur `origin/main` permet d'annoncer `published` et la visibilité par le bot Discord.
 
-Ne pas enregistrer de secrets, jetons, informations personnelles inutiles ou contenu confidentiel issu des conversations.
+Voir [contrat des opérations et de la transaction](publication-contract.md) et [plan d'implémentation/test](implementation-plan.md). Ces mécanismes sont **spécifiés mais pas encore codés**.
 
-`tracked_minutes` indique uniquement du temps effectivement mesuré ou renseigné : la différence `finished_at - started_at` mesure le temps écoulé, **pas** nécessairement le temps de travail. En l'absence de mesure, conserver `null`.
+## 7. Confidentialité et restitution
+
+Ne pas enregistrer de tokens, secrets, détails personnels inutiles, données sensibles ni transcription privée. Journaliser des faits, tests exécutés et résultats réels ; ne pas inventer les preuves. Le bot Discord lit actuellement `main` à heure configurée (09:00 Europe/Paris par défaut), publie les activités actives et les clôtures récemment mises à jour : une fiche uniquement locale ou sur une branche PR n'apparaît pas dans ce récapitulatif.
