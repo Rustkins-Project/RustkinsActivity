@@ -1,6 +1,6 @@
 # Plan d'implémentation et de tests — RustkinsActivity
 
-> Plan seulement : **aucune CLI, hook exécutable, CI ou skill n'est implémenté par cette PR**. Les phases ci-dessous décrivent les futurs travaux, dans cet ordre, avec des critères de recette.
+> **Mise à jour phase 1** : le validateur Rust, les tests et le hook local sont désormais proposés/introduits dans RustkinsActivity. Le moteur de brouillons, la transaction de publication, le dépôt de skills et toute CI restent à développer. Les phases suivantes sont des objectifs, pas des fonctionnalités livrées.
 
 ## 1. Découpage des responsabilités
 
@@ -13,9 +13,9 @@
 - Conserver les autres propriétés actuelles et les sections Markdown. Les dossiers initialement vides ne nécessitent aucune migration d'activité.
 - **Recette** : le JSON Schema est syntaxiquement valide, un exemple mono/multidépôts est conforme et `repository` seul est refusé par le nouveau schéma.
 
-## 3. Phase 1 — Validateur local et hook
+## 3. Phase 1 — Validateur local et hook (implémentation Rust)
 
-- Choisir une implémentation multiplateforme simple (Windows/Linux/macOS), évitant l'ajout gratuit d'un runtime complexe ; **choix technologique différé**.
+- **Choix acté : Rust**, outil CLI dans ce dépôt. Commandes `validate`, `validate --staged` et `setup`; tests unitaires et intégration Git locale.
 - Parser correctement le frontmatter YAML, valider l'objet contre le JSON Schema Draft 2020-12 et contrôler sections/chemins/nom de fichier/profil, identité, unicité, dates, transitions et gel terminal.
 - Analyser **les versions indexées** des fichiers lors du pré-commit, et les comparer à la révision parente pour interdire toute modification d'une activité déjà terminale.
 - Fournir un setup explicite activant `core.hooksPath` ; appeler le même validateur explicitement dans le futur outil de publication.
