@@ -52,7 +52,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "pattern": "^[^/\\\\s]+/[^/\\\\s]+$"
+        "pattern": "^[^/\\s]+/[^/\\s]+$"
       },
       "description": "Dépôts concernés par l'intervention au format owner/repo, au moins un et sans doublons."
     },
