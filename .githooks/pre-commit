@@ -10,4 +10,16 @@ if ! command -v cargo >/dev/null 2>&1; then
     exit 1
 fi
 
-exec cargo run --quiet --manifest-path "$root/Cargo.toml" -- validate --staged
+# Cargo doit compiler exactement le code indexé. Une édition Rust non indexée ne
+# doit pas modifier le verdict du commit (et une édition indexée doit être testée).
+snapshot="$(mktemp -d)"
+trap 'rm -rf -- "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+
+if [ ! -f "$snapshot/Cargo.toml" ] || [ ! -f "$snapshot/Cargo.lock" ]; then
+    echo "RustkinsActivity: Cargo.toml et Cargo.lock doivent être indexés." >&2
+    exit 1
+fi
+
+CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$root/target}" \
+    cargo run --quiet --locked --manifest-path "$snapshot/Cargo.toml" -- validate --staged

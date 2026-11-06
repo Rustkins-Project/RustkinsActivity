@@ -62,7 +62,10 @@ pub fn parse_document(content: &str) -> Result<Activity, String> {
     for line in body.lines() {
         if let Some(name) = line.strip_prefix("## ") {
             if let Some(previous) = current.take() {
-                if sections.insert(previous.clone(), contents.trim().to_owned()).is_some() {
+                if sections
+                    .insert(previous.clone(), contents.trim().to_owned())
+                    .is_some()
+                {
                     return Err(format!("section Markdown dupliquée : {previous}"));
                 }
                 contents.clear();
@@ -74,7 +77,10 @@ pub fn parse_document(content: &str) -> Result<Activity, String> {
         }
     }
     if let Some(previous) = current {
-        if sections.insert(previous.clone(), contents.trim().to_owned()).is_some() {
+        if sections
+            .insert(previous.clone(), contents.trim().to_owned())
+            .is_some()
+        {
             return Err(format!("section Markdown dupliquée : {previous}"));
         }
     }
@@ -160,12 +166,18 @@ pub fn validate_document(
     }
 
     if matches!(activity.field("status"), Some("completed" | "abandoned"))
-        && activity.section("Résultat et vérifications").starts_with("En cours. Décrire")
+        && activity
+            .section("Résultat et vérifications")
+            .starts_with("En cours. Décrire")
     {
         errors.push("une activité terminale ne peut conserver le résultat placeholder".into());
     }
 
-    if errors.is_empty() { Ok(activity) } else { Err(errors) }
+    if errors.is_empty() {
+        Ok(activity)
+    } else {
+        Err(errors)
+    }
 }
 
 /// Validate an update using the committed version of the same activity.
@@ -189,7 +201,9 @@ pub fn validate_update(
         }
     }
     if old_status != new_status && !matches!(old_status, "in_progress" | "paused" | "blocked") {
-        errors.push(format!("transition interdite : {old_status} → {new_status}"));
+        errors.push(format!(
+            "transition interdite : {old_status} → {new_status}"
+        ));
     }
     if let (Some(old), Some(new)) = (
         before.field("updated_at").and_then(parse_timestamp),
@@ -207,7 +221,9 @@ pub fn validate_update(
         .strip_prefix(old_journal)
         .is_some_and(|suffix| suffix.is_empty() || suffix.starts_with('\n'));
     if !append_only {
-        errors.push("les entrées précédentes du Journal doivent être préservées sans réécriture".into());
+        errors.push(
+            "les entrées précédentes du Journal doivent être préservées sans réécriture".into(),
+        );
     }
     if before.section("Résumé") != after.section("Résumé") && old_journal == new_journal {
         errors.push("modifier le Résumé nécessite une trace dans le Journal".into());
@@ -217,7 +233,10 @@ pub fn validate_update(
     }
 
     if let (Some(old), Some(new)) = (
-        before.metadata.get("repositories").and_then(Value::as_array),
+        before
+            .metadata
+            .get("repositories")
+            .and_then(Value::as_array),
         after.metadata.get("repositories").and_then(Value::as_array),
     ) {
         if !old.iter().all(|repo| new.contains(repo)) {
@@ -285,7 +304,12 @@ Tests en cours.
 
     #[test]
     fn rejects_bad_path_profile_and_timestamp() {
-        assert!(validate_document("activities/2026/12/Timothy/activity-a1.md", VALID, &schema()).is_err());
+        assert!(validate_document(
+            "activities/2026/12/Timothy/activity-a1.md",
+            VALID,
+            &schema()
+        )
+        .is_err());
         let bad = VALID.replace("profile: \"Timothy\"", "profile: \"Alexis\"");
         assert!(validate_document(PATH, &bad, &schema()).is_err());
         let bad = VALID.replace(
@@ -297,7 +321,9 @@ Tests en cours.
 
     #[test]
     fn rejects_invalid_yaml_sections_and_repository_name() {
-        assert!(validate_document(PATH, &VALID.replace("## Journal", "## Notes"), &schema()).is_err());
+        assert!(
+            validate_document(PATH, &VALID.replace("## Journal", "## Notes"), &schema()).is_err()
+        );
         let bad = VALID.replace("Rustkins-Project/RustkinsActivity", "owner/a b");
         assert!(validate_document(PATH, &bad, &schema()).is_err());
     }
@@ -308,7 +334,10 @@ Tests en cours.
         assert!(validate_document(PATH, &incomplete, &schema()).is_err());
         let completed = incomplete
             .replace("finished_at: null", "finished_at: \"2026-11-06T10:00:00Z\"")
-            .replace("updated_at: \"2026-11-06T09:00:00Z\"", "updated_at: \"2026-11-06T10:00:00Z\"")
+            .replace(
+                "updated_at: \"2026-11-06T09:00:00Z\"",
+                "updated_at: \"2026-11-06T10:00:00Z\"",
+            )
             .replace("Tests en cours.", "Tests validés.");
         assert!(validate_document(PATH, &completed, &schema()).is_ok());
         let later = completed.replace("Tests validés.", "Autres tests.");
@@ -317,7 +346,8 @@ Tests en cours.
             &parse_document(&later).unwrap(),
             &completed,
             &later,
-        ).is_empty());
+        )
+        .is_empty());
     }
 
     #[test]
@@ -328,7 +358,9 @@ Tests en cours.
             &parse_document(&new).unwrap(),
             VALID,
             &new,
-        ).iter().any(|e| e.contains("Résumé")));
+        )
+        .iter()
+        .any(|e| e.contains("Résumé")));
     }
 
     #[test]
@@ -343,6 +375,138 @@ Tests en cours.
             &parse_document(&new).unwrap(),
             VALID,
             &new,
-        ).is_empty());
+        )
+        .is_empty());
+    }
+
+    #[test]
+    fn rejects_invalid_yaml_and_schema_values() {
+        let validator = schema();
+        for invalid in [
+            VALID.replace("id: \"activity-a1\"", "id: ["),
+            VALID.replace("id: \"activity-a1\"", "id: null"),
+            VALID.replace(
+                "repositories: [\"Rustkins-Project/RustkinsActivity\"]",
+                "repositories: []",
+            ),
+            VALID.replace(
+                "repositories: [\"Rustkins-Project/RustkinsActivity\"]",
+                "repositories: [\"owner/repo\", \"owner/repo\"]",
+            ),
+            VALID.replace(
+                "started_at: \"2026-11-06T09:00:00Z\"",
+                "started_at: \"not-a-date\"",
+            ),
+            VALID.replace("pull_requests: []", "pull_requests: [\"not a URI\"]"),
+        ] {
+            assert!(
+                validate_document(PATH, &invalid, &validator).is_err(),
+                "{invalid}"
+            );
+        }
+        let multiple_repositories = VALID.replace(
+            "repositories: [\"Rustkins-Project/RustkinsActivity\"]",
+            "repositories: [\"Rustkins-Project/RustkinsActivity\", \"Rustkins-Project/RustkinsDocs\"]",
+        );
+        assert!(validate_document(PATH, &multiple_repositories, &validator).is_ok());
+    }
+
+    #[test]
+    fn checks_path_identity_and_utc_start_month() {
+        let validator = schema();
+        for path in [
+            "activities/2026/11/Timothy/activity-wrong.md",
+            "activities/2026/11/Alexis/activity-a1.md",
+            "activities/2026/11/Timothy/extra/activity-a1.md",
+            "activities/2026/13/Timothy/activity-a1.md",
+        ] {
+            assert!(
+                validate_document(path, VALID, &validator).is_err(),
+                "{path}"
+            );
+        }
+        let utc_previous_month = VALID.replace(
+            "started_at: \"2026-11-06T09:00:00Z\"",
+            "started_at: \"2026-11-01T00:30:00+01:00\"",
+        );
+        assert!(validate_document(PATH, &utc_previous_month, &validator).is_err());
+        assert!(validate_document(
+            "activities/2026/10/Timothy/activity-a1.md",
+            &utc_previous_month,
+            &validator
+        )
+        .is_ok());
+    }
+
+    #[test]
+    fn validates_open_state_transitions_and_terminal_immutability() {
+        let validator = schema();
+        for old_status in ["in_progress", "paused", "blocked"] {
+            let before = VALID.replace(
+                "status: \"in_progress\"",
+                &format!("status: \"{old_status}\""),
+            );
+            for new_status in ["in_progress", "paused", "blocked", "completed", "abandoned"] {
+                let mut after = before.replace(
+                    &format!("status: \"{old_status}\""),
+                    &format!("status: \"{new_status}\""),
+                );
+                after = after.replace(
+                    "- Début de l'intervention.",
+                    "- Début de l'intervention.\n- Changement documenté.",
+                );
+                after = after.replace(
+                    "updated_at: \"2026-11-06T09:00:00Z\"",
+                    "updated_at: \"2026-11-06T10:00:00Z\"",
+                );
+                if matches!(new_status, "completed" | "abandoned") {
+                    after =
+                        after.replace("finished_at: null", "finished_at: \"2026-11-06T10:00:00Z\"");
+                    after = after.replace("Tests en cours.", "Vérifications consignées.");
+                }
+                let before_activity = parse_document(&before).unwrap();
+                let after_activity = validate_document(PATH, &after, &validator).unwrap();
+                assert!(
+                    validate_update(&before_activity, &after_activity, &before, &after).is_empty(),
+                    "{old_status} -> {new_status}"
+                );
+                if matches!(new_status, "completed" | "abandoned") {
+                    let modified = after.replace("Vérifications consignées.", "Autre résultat.");
+                    assert!(!validate_update(
+                        &after_activity,
+                        &parse_document(&modified).unwrap(),
+                        &after,
+                        &modified,
+                    )
+                    .is_empty());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn goal_change_requires_a_new_journal_entry() {
+        let modified = VALID.replace(
+            "Corriger les références de jobs.",
+            "Corriger les cycles de jobs.",
+        );
+        let journaled = modified.replace(
+            "- Début de l'intervention.",
+            "- Début de l'intervention.\n- Objectif modifié : corriger les cycles.",
+        );
+        assert!(!validate_update(
+            &parse_document(VALID).unwrap(),
+            &parse_document(&modified).unwrap(),
+            VALID,
+            &modified,
+        )
+        .is_empty());
+        assert!(validate_update(
+            &parse_document(VALID).unwrap(),
+            &parse_document(&journaled).unwrap(),
+            VALID,
+            &journaled,
+        )
+        .is_empty());
     }
 }
