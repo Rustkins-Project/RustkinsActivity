@@ -95,7 +95,7 @@ fn working_paths(root: &Path) -> Result<Vec<String>, String> {
     let mut paths = Vec::new();
     for entry in WalkDir::new(&base) {
         let entry = entry.map_err(|error| error.to_string())?;
-        if !entry.file_type().is_file() || entry.path().extension().is_none_or(|ext| ext != "md") {
+        if !entry.file_type().is_file() || entry.path().extension().and_then(|ext| ext.to_str()) != Some("md") {
             continue;
         }
         let relative = entry
