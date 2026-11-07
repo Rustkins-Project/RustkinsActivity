@@ -406,6 +406,99 @@ fn related_docs_and_type_changes_are_validated_and_replay_safely() {
 }
 
 #[test]
+fn patch_preserves_introductory_markdown_and_updates_title_heading() {
+    let (_temp, store) = store();
+    let create = created(&store);
+    let original = create
+        .apply(None)
+        .unwrap()
+        .content
+        .replace(
+            "# Corriger le moteur\n\n## Résumé",
+            "# Corriger le moteur\n\n<!-- note importante -->\nContexte libre avant les sections.\n\n## Résumé",
+        );
+    let before = parse_document(&original).unwrap();
+    assert!(before.preamble.contains("Contexte libre"));
+    let patch = store
+        .prepare_patch(
+            &create.operation.path,
+            &original,
+            vec![
+                Change::AddReference {
+                    field: ReferenceField::PullRequests,
+                    url: "https://github.com/Rustkins-Project/RustkinsActivity/pull/42".into(),
+                },
+                Change::SetMetadata {
+                    field: MetadataField::Title,
+                    expected: json!("Corriger le moteur"),
+                    value: json!("Corriger le moteur et son journal"),
+                },
+            ],
+        )
+        .unwrap();
+    let applied = patch.apply(Some(&original)).unwrap().content;
+    let after = parse_document(&applied).unwrap();
+    assert_eq!(
+        after.preamble,
+        before.preamble.replace(
+            "# Corriger le moteur\n",
+            "# Corriger le moteur et son journal\n"
+        )
+    );
+    assert!(applied.contains("<!-- note importante -->\nContexte libre avant les sections."));
+}
+
+#[test]
+fn add_reference_initializes_optional_related_docs() {
+    let (_temp, store) = store();
+    let create = created(&store);
+    let original = create
+        .apply(None)
+        .unwrap()
+        .content
+        .replace("related_docs: []\n", "");
+    assert!(parse_document(&original)
+        .unwrap()
+        .metadata
+        .get("related_docs")
+        .is_none());
+    let patch = store
+        .prepare_patch(
+            &create.operation.path,
+            &original,
+            vec![Change::AddReference {
+                field: ReferenceField::RelatedDocs,
+                url: "https://github.com/Rustkins-Project/RustkinsDocs".into(),
+            }],
+        )
+        .unwrap();
+    let applied = patch.apply(Some(&original)).unwrap().content;
+    let after = parse_document(&applied).unwrap();
+    assert_eq!(
+        after.metadata["related_docs"],
+        json!(["https://github.com/Rustkins-Project/RustkinsDocs"])
+    );
+    assert!(!patch.apply(Some(&applied)).unwrap().changed);
+
+    let invalid = create
+        .apply(None)
+        .unwrap()
+        .content
+        .replace("related_docs: []", "related_docs: 42");
+    assert!(matches!(
+        store.prepare_patch(
+            &create.operation.path,
+            &invalid,
+            vec![Change::AddReference {
+                field: ReferenceField::RelatedDocs,
+                url: "https://github.com/Rustkins-Project/RustkinsDocs".into(),
+            }],
+        ),
+        Err(DraftError::Invalid(_))
+    ));
+}
+
+#[test]
 fn status_transitions_allow_open_states_and_abandonment() {
     for from in [
         ActivityStatus::InProgress,

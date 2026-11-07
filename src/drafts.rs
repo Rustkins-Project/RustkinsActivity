@@ -488,9 +488,12 @@ impl Draft {
                 after.metadata["updated_at"] = json!(update);
                 let content = render_activity(&after)?;
                 let checked = validate(&op.path, &content)?;
-                if checked.metadata != after.metadata || checked.sections != after.sections {
+                if checked.metadata != after.metadata
+                    || checked.sections != after.sections
+                    || checked.preamble != after.preamble
+                {
                     return Err(DraftError::Invalid(
-                        "un changement introduit une nouvelle section Markdown".into(),
+                        "le document rendu ne préserve pas le contenu attendu".into(),
                     ));
                 }
                 let errors = validate_update(&before, &checked, current, &content);
@@ -576,6 +579,26 @@ fn apply_change(
                     "métadonnée {name} différente de expected"
                 )));
             }
+            if *field == MetadataField::Title {
+                if let (Some(old), Some(new)) = (expected.as_str(), value.as_str()) {
+                    let old_heading = format!("# {old}");
+                    let new_heading = format!("# {new}");
+                    let mut updated = String::new();
+                    let mut replaced = false;
+                    for line in activity.preamble.split_inclusive('\n') {
+                        if !replaced && line.trim_end_matches('\n') == old_heading {
+                            updated.push_str(&new_heading);
+                            if line.ends_with('\n') {
+                                updated.push('\n');
+                            }
+                            replaced = true;
+                        } else {
+                            updated.push_str(line);
+                        }
+                    }
+                    activity.preamble = updated;
+                }
+            }
             activity.metadata[name] = value.clone();
         }
     }
@@ -607,6 +630,9 @@ fn append_journal(
 }
 
 fn add_unique(activity: &mut Activity, field: &str, value: &str) -> Result<()> {
+    if field == "related_docs" && activity.metadata.get(field).is_none() {
+        activity.metadata[field] = json!([]);
+    }
     let array = activity
         .metadata
         .get_mut(field)
@@ -666,15 +692,23 @@ fn validate(path: &str, content: &str) -> Result<Activity> {
 }
 
 fn render_new(metadata: &Value, sections: &[(&str, String)]) -> Result<String> {
+    let title = metadata["title"].as_str().unwrap_or("");
+    render_with_preamble(metadata, &format!("\n# {title}\n\n"), sections)
+}
+
+fn render_with_preamble(
+    metadata: &Value,
+    preamble: &str,
+    sections: &[(&str, String)],
+) -> Result<String> {
     let yaml =
         serde_yaml_ng::to_string(metadata).map_err(|e| DraftError::Invalid(e.to_string()))?;
-    let title = metadata["title"].as_str().unwrap_or("");
-    let mut output = format!(
-        "---\n{}---\n\n# {title}\n",
-        yaml.trim_start_matches("---\n")
-    );
+    let mut output = format!("---\n{}---\n{preamble}", yaml.trim_start_matches("---\n"));
+    if !output.ends_with('\n') {
+        output.push('\n');
+    }
     for (name, content) in sections {
-        output.push_str(&format!("\n## {name}\n\n{}\n", content.trim()));
+        output.push_str(&format!("## {name}\n\n{}\n\n", content.trim()));
     }
     Ok(output)
 }
@@ -685,7 +719,7 @@ fn render_activity(activity: &Activity) -> Result<String> {
         .iter()
         .map(|name| (name.as_str(), activity.section(name).to_owned()))
         .collect::<Vec<_>>();
-    render_new(&activity.metadata, &sections)
+    render_with_preamble(&activity.metadata, &activity.preamble, &sections)
 }
 
 fn latest_timestamp(existing: &str, proposed: &str) -> Result<String> {

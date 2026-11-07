@@ -27,8 +27,10 @@ let candidate = resumed.apply(Some(latest_markdown))?;
 
 `apply` est une fonction sans effet sur le disque. Elle renvoie `AppliedDocument { path, content, changed }` ou une erreur typée `Invalid`, `Conflict` ou `Storage`. La phase 3 lui passera la version la plus récente du document ; un blob différent de `base.blob_sha` déclenche une réévaluation des préconditions ciblées, et non un écrasement du fichier. Un patch échoue entièrement dès qu'une précondition ou la validation de phase 1 échoue. Le caller n'écrit le candidat que si l'application réussit.
 
+Le rendu d'un patch conserve le Markdown placé entre le frontmatter et la première section `##`, y compris les commentaires et le texte libre. Si `title` change, son titre Markdown `#` est ajusté lorsqu'il correspond à l'ancienne valeur.
+
 - `append_journal` ajoute une entrée avec un marqueur `operation_id:position` ; une entrée déjà marquée est ignorée.
-- `add_reference` et `add_repository` fusionnent les listes sans doublons.
+- `add_reference` et `add_repository` fusionnent les listes sans doublons. `add_reference` initialise `related_docs` si ce champ facultatif est absent.
 - `set_status` vérifie `expected`, refuse les états terminaux et conserve `reason` dans le Journal. Un passage à `completed` ou `abandoned` renseigne `finished_at`.
 - `replace_section` accepte seulement `Résumé`, `Blocages et dépendances` et `Résultat et vérifications`. `expected_sha256` se calcule avec `section_sha256`, qui normalise CRLF et CR en LF. Une section déjà identique à la cible est un no-op ; sinon un hash différent est un conflit.
 - `set_metadata` exige `expected` pour `title`, `type` ou `work_item_id` et refuse toute divergence, y compris lors d'un retry déjà appliqué.

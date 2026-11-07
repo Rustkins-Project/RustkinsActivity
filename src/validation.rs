@@ -16,6 +16,7 @@ pub struct Activity {
     pub metadata: Value,
     pub sections: BTreeMap<String, String>,
     pub section_order: Vec<String>,
+    pub preamble: String,
 }
 
 impl Activity {
@@ -58,6 +59,7 @@ pub fn parse_document(content: &str) -> Result<Activity, String> {
     let body = lines.collect::<String>();
     let mut sections = BTreeMap::new();
     let mut section_order = Vec::new();
+    let mut preamble = String::new();
     let mut current: Option<String> = None;
     let mut contents = String::new();
     let mut fence: Option<(char, usize)> = None;
@@ -93,6 +95,9 @@ pub fn parse_document(content: &str) -> Result<Activity, String> {
         } else if current.is_some() {
             contents.push_str(line);
             contents.push('\n');
+        } else {
+            preamble.push_str(line);
+            preamble.push('\n');
         }
     }
     if let Some(previous) = current {
@@ -107,6 +112,7 @@ pub fn parse_document(content: &str) -> Result<Activity, String> {
         metadata,
         sections,
         section_order,
+        preamble,
     })
 }
 
