@@ -15,6 +15,8 @@ pub const REQUIRED_SECTIONS: [&str; 4] = [
 pub struct Activity {
     pub metadata: Value,
     pub sections: BTreeMap<String, String>,
+    pub section_order: Vec<String>,
+    pub preamble: String,
 }
 
 impl Activity {
@@ -56,6 +58,8 @@ pub fn parse_document(content: &str) -> Result<Activity, String> {
 
     let body = lines.collect::<String>();
     let mut sections = BTreeMap::new();
+    let mut section_order = Vec::new();
+    let mut preamble = String::new();
     let mut current: Option<String> = None;
     let mut contents = String::new();
     let mut fence: Option<(char, usize)> = None;
@@ -87,9 +91,13 @@ pub fn parse_document(content: &str) -> Result<Activity, String> {
                 contents.clear();
             }
             current = Some(name.trim().to_owned());
+            section_order.push(name.trim().to_owned());
         } else if current.is_some() {
             contents.push_str(line);
             contents.push('\n');
+        } else {
+            preamble.push_str(line);
+            preamble.push('\n');
         }
     }
     if let Some(previous) = current {
@@ -100,7 +108,12 @@ pub fn parse_document(content: &str) -> Result<Activity, String> {
             return Err(format!("section Markdown dupliquée : {previous}"));
         }
     }
-    Ok(Activity { metadata, sections })
+    Ok(Activity {
+        metadata,
+        sections,
+        section_order,
+        preamble,
+    })
 }
 
 fn fence_marker(line: &str) -> Option<(char, usize, &str)> {

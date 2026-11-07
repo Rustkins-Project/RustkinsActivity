@@ -1,6 +1,6 @@
 # Plan d'implémentation et de tests — RustkinsActivity
 
-> **Mise à jour phase 1** : le validateur Rust, les tests et le hook local sont désormais proposés/introduits dans RustkinsActivity. Le moteur de brouillons, la transaction de publication, le dépôt de skills et toute CI restent à développer. Les phases suivantes sont des objectifs, pas des fonctionnalités livrées.
+> **Mise à jour phase 2** : le validateur Rust et le hook local de phase 1 sont disponibles. Le moteur de brouillons ciblés de phase 2 est implémenté dans la bibliothèque Rust (voir [API des brouillons](drafts-api.md)). La transaction Git, le dépôt de skills et toute CI restent à développer.
 
 ## 1. Découpage des responsabilités
 
@@ -22,6 +22,8 @@
 - **Recette** : commit refusé pour frontmatter, chemin, dates, transition ou modification terminale invalides ; commit correct accepté ; aucun besoin de CI.
 
 ## 4. Phase 2 — Brouillons ciblés et application
+
+**Livrée** : format `operation.json` version 1, stockage configurable hors clone, application pure et atomique des opérations ciblées, validation de phase 1, tests unitaires et d'intégration. Aucune écriture dans le clone ni publication Git n'est effectuée par cette API.
 
 - Créer le format local versionné `operation.json` et sa persistance hors clone ; `create` et `patch`, enveloppe `contract_version/operation_id/activity_id/base/changes`.
 - Implémenter d'abord `create`, `append_journal`, `add_reference`, `add_repository`, `set_status`, `replace_section` et `set_metadata` ; chaque patch vise une fiche et reste atomique.
