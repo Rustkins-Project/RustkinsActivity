@@ -1,6 +1,6 @@
 # Contrat des brouillons ciblés et de la transaction de publication
 
-> **État : spécification d'implémentation, aucun outil exécutable n'est encore fourni.** Le fichier Markdown et le frontmatter YAML d'activité restent la seule source de vérité partagée.
+> **État : contrat cible pour les phases 2–3**. La phase 1 fournit uniquement le validateur Rust et le hook local ; les brouillons, le verrou et la publication Git automatique ne sont pas encore développés. Le fichier Markdown et son frontmatter YAML restent la source de vérité partagée.
 
 ## 1. Responsabilités et stockage local
 

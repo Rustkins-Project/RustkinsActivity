@@ -48,4 +48,25 @@ Voir [les conventions de suivi et le cycle de vie](docs/activity-workflow.md), l
 - Ne pas inventer des durées : `tracked_minutes` reste `null` sans suivi explicite.
 - Un clone partagé par développeur, brouillons hors clone et publication séquentielle sous verrou local ; jamais de `git push --force`.
 - Les activités sont publiées directement sur `main` après validation locale ; schéma, template, scripts et conventions passent par PR avec revue humaine.
-- Aucun outil exécutable de publication, hook Git ou skill n'est encore fourni par ce dépôt : leur réalisation est décrite dans le plan d'implémentation.
+- Le **validateur Rust et le hook pre-commit** sont fournis ; le moteur de publication, les brouillons et les skills ne sont pas encore développés.
+
+## Validation locale en Rust (phase 1)
+
+**Prérequis** : Git et toolchain Rust stable (Cargo). Sous Windows, installer aussi les outils de compilation adaptés à la cible Rust choisie (MSVC et Windows SDK pour `*-windows-msvc`, ou chaîne MinGW pour `*-windows-gnu`). L'installation du hook ne modifie que la configuration Git **de votre clone**, jamais GitHub.
+
+```bash
+# Depuis la racine du clone RustkinsActivity
+cargo test
+cargo run -- validate                  # fichiers Markdown du working tree
+cargo run -- validate --staged         # fichiers Markdown de l'index Git
+cargo run -- setup                     # active core.hooksPath=.githooks
+git config --local --get core.hooksPath
+```
+
+Après `setup`, chaque `git commit` déclenche automatiquement `.githooks/pre-commit`. Le hook extrait l'index dans un dossier temporaire, y compile le validateur avec le `Cargo.lock` indexé, puis exécute `validate --staged` depuis le clone : il vérifie **les versions indexées** du code, du schéma et des activités, indépendamment des modifications non indexées, et refuse un commit invalide.
+
+La validation inclut le schéma JSON Draft 2020-12 (formats dates/URI), l'organisation `activities/YYYY/MM/<Profil>/<id>.md`, le mois de début UTC, les quatre sections obligatoires, les timestamps, l'unicité de l'ID et les transitions Git, notamment l'**immutabilité totale** des activités `completed` et `abandoned`. Les suppressions et déplacements de fiches sont refusés dans le mode `--staged`.
+
+Le setup **refuse de remplacer** un `core.hooksPath` personnalisé ou de désactiver un hook `.git/hooks/pre-commit` existant : il faut résoudre manuellement cette situation avant de poursuivre. Si Cargo manque ou si la compilation échoue, le hook bloque le commit. Ce mécanisme est une **convention locale des agents**, pas une validation serveur : Git permet de contourner un hook local ; **les agents n'ont pas le droit** de le faire.
+
+Le projet ne contient pas de pipeline CI. `Cargo.lock` fige les versions résolues et fait partie du dépôt. Les futures phases de brouillons/verrou/commit-push utiliseront le même validateur sans le recopier.
