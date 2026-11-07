@@ -69,7 +69,7 @@ La validation d'une Task/US suit les règles de RustkinsDocs/Azure Boards ; les 
 - Les hooks Git locaux sont facultatifs pour Git, **obligatoires par convention pour les agents** une fois installés par le setup ; les contrôles doivent être appelables aussi directement, notamment après récupération de push. Une GitHub Action après push ne bloquerait pas ce push ; ce compromis est assumé.
 - Un commit local n'est pas une publication. Seule la présence vérifiée du commit sur `origin/main` permet d'annoncer `published` et la visibilité par le bot Discord.
 
-Voir [contrat des opérations et de la transaction](publication-contract.md), [API des brouillons](drafts-api.md) et [plan d'implémentation/test](implementation-plan.md). Le validateur et son hook sont implémentés en phase 1 ; les brouillons sont implémentés en phase 2. Le verrou et le moteur de publication restent à développer.
+Voir [contrat des opérations et de la transaction](publication-contract.md), [API des brouillons](drafts-api.md), [publication Git](publication-api.md) et [plan d'implémentation/test](implementation-plan.md). Le validateur, les brouillons et le moteur de publication sont implémentés ; les skills d'agent restent à développer.
 
 ## 7. Confidentialité et restitution
 

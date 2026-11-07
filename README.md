@@ -48,7 +48,7 @@ Voir [les conventions de suivi et le cycle de vie](docs/activity-workflow.md), l
 - Ne pas inventer des durées : `tracked_minutes` reste `null` sans suivi explicite.
 - Un clone partagé par développeur, brouillons hors clone et publication séquentielle sous verrou local ; jamais de `git push --force`.
 - Les activités sont publiées directement sur `main` après validation locale ; schéma, template, scripts et conventions passent par PR avec revue humaine.
-- Le **validateur Rust, le hook pre-commit et la bibliothèque de brouillons** sont fournis ; le moteur de publication Git et les skills ne sont pas encore développés.
+- Le validateur Rust, le hook pre-commit, les brouillons et le moteur de publication Git sont fournis ; les skills ne sont pas encore développés.
 
 ## Validation locale en Rust (phase 1)
 
@@ -69,8 +69,12 @@ La validation inclut le schéma JSON Draft 2020-12 (formats dates/URI), l'organi
 
 Le setup **refuse de remplacer** un `core.hooksPath` personnalisé ou de désactiver un hook `.git/hooks/pre-commit` existant : il faut résoudre manuellement cette situation avant de poursuivre. Si Cargo manque ou si la compilation échoue, le hook bloque le commit. Ce mécanisme est une **convention locale des agents**, pas une validation serveur : Git permet de contourner un hook local ; **les agents n'ont pas le droit** de le faire.
 
-Le projet ne contient pas de pipeline CI. `Cargo.lock` fige les versions résolues et fait partie du dépôt. Le moteur de brouillons réutilise ce validateur ; le futur moteur de publication fera de même.
+Le projet ne contient pas de pipeline CI. `Cargo.lock` fige les versions résolues et fait partie du dépôt. Les moteurs de brouillons et de publication réutilisent ce validateur.
 
 ## Brouillons locaux en Rust (phase 2)
 
 Le module public `rustkins_activity::drafts` prépare des opérations `create` ou `patch` dans un répertoire configurable **hors du clone**. Il fournit `DraftStore::prepare_create`, `prepare_patch`, `load`, `list`, `set_state` et `Draft::apply`. L'application renvoie un document en mémoire ; elle ne modifie pas le working tree et n'effectue aucun commit ou push. Les détails du contrat, les changements pris en charge et un exemple d'utilisation figurent dans [docs/drafts-api.md](docs/drafts-api.md).
+
+## Publication Git locale (phase 3)
+
+`Publisher` publie un brouillon sur `origin/main` depuis le clone `main` partagé par les agents du développeur. Utiliser un dossier de brouillons persistant hors du clone. Les commandes `publish --drafts-dir <dossier> <operation_id>` et `recover --drafts-dir <dossier>`, leurs garanties et leurs limites sont décrites dans [docs/publication-api.md](docs/publication-api.md).

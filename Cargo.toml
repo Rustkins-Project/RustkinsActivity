@@ -2,7 +2,7 @@
 name = "rustkins-activity"
 version = "0.1.0"
 edition = "2021"
-description = "Validation et brouillons locaux des activités Rustkins"
+description = "Validation, brouillons et publication locale des activités Rustkins"
 publish = false
 
 [dependencies]

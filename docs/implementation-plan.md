@@ -1,6 +1,6 @@
 # Plan d'implémentation et de tests — RustkinsActivity
 
-> **Mise à jour phase 2** : le validateur Rust et le hook local de phase 1 sont disponibles. Le moteur de brouillons ciblés de phase 2 est implémenté dans la bibliothèque Rust (voir [API des brouillons](drafts-api.md)). La transaction Git, le dépôt de skills et toute CI restent à développer.
+> **Mise à jour phase 3** : les phases 1 et 2 ainsi que le moteur de publication Git locale sont disponibles (voir [API des brouillons](drafts-api.md) et [publication Git](publication-api.md)). Le dépôt de skills et toute CI restent à développer.
 
 ## 1. Découpage des responsabilités
 
