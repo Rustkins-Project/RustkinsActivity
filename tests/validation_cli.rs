@@ -284,7 +284,13 @@ fn hook_uses_the_index_and_rejects_an_invalid_commit() {
     fs::copy(project.join("Cargo.toml"), dir.path().join("Cargo.toml")).unwrap();
     fs::copy(project.join("Cargo.lock"), dir.path().join("Cargo.lock")).unwrap();
     fs::create_dir_all(dir.path().join("src")).unwrap();
-    for file in ["lib.rs", "main.rs", "repository.rs", "validation.rs"] {
+    for file in [
+        "drafts.rs",
+        "lib.rs",
+        "main.rs",
+        "repository.rs",
+        "validation.rs",
+    ] {
         fs::copy(
             project.join("src").join(file),
             dir.path().join("src").join(file),
