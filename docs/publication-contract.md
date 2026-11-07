@@ -5,7 +5,7 @@
 ## 1. Responsabilités et stockage local
 
 - **Skill / agent** : comprendre la demande, chercher une activité, préparer l'intention et les faits ; pas de commandes Git d'écriture improvisées.
-- **Outil partagé (futur)** : identité/configuration locale, préparation persistée, verrou interprocessus, application des opérations ciblées, validation, transaction Git et récupération.
+- **CLI RustkinsActivity (implémentée)** : préparation persistante, verrou interprocessus, opérations ciblées, validation, transaction Git et récupération ; la configuration des profils et l'installation des skills relèvent de [RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills).
 - **Clone local** : une seule copie Git RustkinsActivity par développeur, branchée sur `main` pour le journal quotidien ; Codex et Claude Code utilisent le même outil et le même verrou.
 - **Données locales hors working tree** : `drafts/<operation_id>/operation.json` et, pour `create`, `content.md`. Métadonnées techniques et brouillons ne sont pas committés dans RustkinsActivity. L'emplacement est configurable et persistant ; écriture atomique des états d'opération.
 
@@ -81,7 +81,7 @@ Les conflits s'appliquent à **tout le patch** : une référence compatible n'es
 3. `git fetch origin main`, puis `git pull --ff-only` uniquement dans un working tree propre et synchronisable ; **pas de pull automatique toutes les minutes**.
 4. Relire la fiche cible et le `blob_sha`. Si la version a avancé, **réévaluer seulement l'applicabilité des opérations ciblées**, pas la recherche sémantique de doublons.
 5. Appliquer **une opération** à **un fichier** ; ajouter à l'index seulement le chemin attendu. Contrôler YAML, JSON Schema, sections Markdown, unicité ID/chemin, dates, statut terminal, identité/profil et modifications indexées.
-6. Commettre avec le hook local `pre-commit` activé dans chaque clone (via `core.hooksPath`, lors du futur setup). Le message peut porter `Rustkins-Activity-Operation: <operation_id>` pour la récupération.
+6. Commettre avec le hook local `pre-commit` activé via `cargo run -- setup`. Le commit inclut le marqueur `Rustkins-Activity-Operation: <operation_id>` pour la récupération.
 7. Pousser immédiatement vers `origin/main`. Si le push est rejeté par avance concurrente entre développeurs, `fetch`, revérifier et **reconstruire** le commit depuis le brouillon sur la nouvelle tête si les changements restent applicables ; au plus trois tentatives.
 8. Confirmer que le commit résultant est bien dans l'historique de `origin/main` avant de marquer `published`, puis libérer le verrou dans tous les chemins de sortie.
 
@@ -105,6 +105,6 @@ Une validation échouée doit revenir à une préparation hors verrou après rem
 
 ## 7. Publication des changements structurels
 
-`schemas/`, `templates/`, `docs/`, `README.md`, hooks et scripts passent par branche et **PR avec revue humaine**, sans CI ni branch protection complexes pour l'instant. Un `git worktree` séparé est envisageable pour maintenir `main` propre pendant une PR structurelle. Le dépôt de skills est **un projet futur distinct** : ne pas l'implémenter dans ce chantier.
+`schemas/`, `templates/`, `docs/`, `README.md`, hooks et scripts passent par branche et **PR avec revue humaine**, sans CI ni branch protection complexes pour l'instant. Un `git worktree` séparé est envisageable pour maintenir `main` propre pendant une PR structurelle. Le dépôt [RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills) contient désormais les instructions et l'installation Codex/Claude Code ; il ne réimplémente pas les règles Git de cette CLI.
 
-Références : [cycle de vie](activity-workflow.md), [plan et tests](implementation-plan.md).
+Références : [cycle de vie](activity-workflow.md), [API des brouillons](drafts-api.md), [API de publication](publication-api.md), [CLI pour agents](agent-cli.md).

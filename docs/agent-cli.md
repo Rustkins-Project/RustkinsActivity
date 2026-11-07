@@ -1,4 +1,4 @@
-# Interface CLI pour les skills (phase 4)
+# Interface CLI pour les skills Codex et Claude Code
 
 Les commandes ci-dessous complètent `validate`, `setup`, `publish` et `recover`. Elles s'exécutent depuis le clone RustkinsActivity configuré pour le développeur. Le dossier de brouillons est persistant et **hors du clone**. Codex et Claude Code utilisent le même clone et ce même dossier.
 

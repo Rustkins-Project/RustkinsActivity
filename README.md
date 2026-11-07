@@ -1,82 +1,63 @@
 # RustkinsActivity
 
-Journal d'activités partagé de l'équipe de développement Rustkins. Ce dépôt conserve **ce qui a été fait, par qui, dans quel contexte et avec quels résultats**, que le travail dispose ou non d'un ticket Azure Boards.
+Journal Git partagé des interventions de l'équipe Rustkins. Chaque intervention possède une fiche Markdown sous `activities/YYYY/MM/<Profil>/<id>.md`, avec son responsable humain, ses dépôts, son objectif, son journal et ses résultats.
 
-Ce dépôt **ne remplace pas Azure Boards** : les User Stories, Tasks, Bugs, états officiels, itérations et indicateurs de sprint restent gérés dans Azure DevOps. Les sources de code et les pull requests restent sur GitHub ; la documentation et les décisions durables sont conservées dans RustkinsDocs.
+RustkinsActivity **ne remplace pas Azure Boards** (backlog, états et sprints), GitHub (code et PR) ou [RustkinsDocs](https://github.com/Rustkins-Project/RustkinsDocs) (architecture, conventions et décisions). [RustkinsDiscordBot](https://github.com/Rustkins-Project/RustkinsDiscordBot) lit les fiches publiées sur `main` pour les récapitulatifs.
 
-Le dépôt séparé `RustkinsSkills` installe le même skill pour Codex et Claude Code. Pour la phase 4, la CLI expose également `discover`, `prepare-create` et `prepare-patch` ; voir [l'interface des agents](docs/agent-cli.md). La recherche sémantique des activités et la décision de reprise restent aux agents, avant toute préparation.
+**L'implémentation est disponible** : validateur et hook Git, moteur de brouillons ciblés, publication/récupération Git, CLI de découverte. Le dépôt distinct [RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills) installe le même skill pour Codex et Claude Code.
 
-## Structure
+## Démarrage pour un développeur
 
-```text
-RustkinsActivity/
-├── activities/
-│   └── 2026/
-│       └── 11/
-│           ├── Timothy/
-│           │   └── activity-001.md       # Exemple de chemin, pas une activité réelle
-│           ├── Alexis/
-│           │   └── activity-002.md       # Exemple de chemin, pas une activité réelle
-│           └── Loick/
-│               └── activity-003.md       # Exemple de chemin, pas une activité réelle
-├── schemas/
-│   └── activity.schema.json
-├── templates/
-│   └── activity.md
-└── docs/
-    └── activity-workflow.md
-```
+Prérequis : Git et Rust/Cargo installés, accès GitHub à ce dépôt ; sur Windows, une chaîne de compilation adaptée à la cible Rust (MSVC + Windows SDK ou MinGW). Chaque développeur utilise **un clone RustkinsActivity partagé entre ses agents**, sur `main`, et un répertoire persistant de brouillons **hors du clone**.
 
-Les répertoires `activities/2026/11/Timothy/`, `activities/2026/11/Alexis/` et `activities/2026/11/Loick/` sont initialisés avec un fichier `.gitkeep` : **aucune fausse activité n'est créée**. Ajouter automatiquement les autres mois et profils selon les besoins.
+Pour un usage courant avec les agents, privilégier [l'installateur RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills#installation-windows-et-linux), qui configure le profil humain, les chemins, le hook Git et les deux skills.
 
-## Créer une activité
-
-1. Copier `templates/activity.md` vers `activities/YYYY/MM/<Profil>/<id>.md`, avec l'année et le mois de **début** de l'activité en UTC.
-2. Renseigner un identifiant stable `activity-...`, de préférence avec un UUID ou ULID pour éviter les collisions. Le fichier s'appelle exactement `<id>.md`.
-3. Remplacer les valeurs d'exemple du frontmatter YAML : `profile` correspond exactement au dossier, `author` est le login GitHub, `repositories` est une liste non vide de dépôts `owner/repo`.
-4. Consigner les événements significatifs et les blocages dans le corps Markdown ; mettre à jour `updated_at` et `status` au fil du travail.
-5. Lier le work item Azure uniquement si nécessaire (`work_item_id: null` sinon). Ajouter les URLs de pull requests une fois connues.
-
-Le schéma JSON dans `schemas/activity.schema.json` décrit le **frontmatter YAML**, pas le fichier Markdown complet. Un validateur doit extraire ce frontmatter, le convertir en objet puis le valider. Il doit aussi vérifier le chemin, le nom de fichier et les rubriques Markdown, qui ne peuvent pas être contrôlés par ce schéma seul.
-
-Voir [les conventions de suivi et le cycle de vie](docs/activity-workflow.md), le [contrat des brouillons et de publication](docs/publication-contract.md) et le [plan d'implémentation et de tests](docs/implementation-plan.md).
-
-## Principes
-
-- **Une activité = un fichier**, y compris pour les petites interventions sans ticket.
-- **Un travail Azure peut avoir plusieurs activités**, éventuellement réalisées par plusieurs développeurs.
-- **Fin de session IA ≠ activité terminée ≠ Task clôturée ≠ User Story validée.**
-- Ne jamais enregistrer de secrets, de tokens ou de transcriptions privées dans le journal.
-- Ne pas inventer des durées : `tracked_minutes` reste `null` sans suivi explicite.
-- Un clone partagé par développeur, brouillons hors clone et publication séquentielle sous verrou local ; jamais de `git push --force`.
-- Les activités sont publiées directement sur `main` après validation locale ; schéma, template, scripts et conventions passent par PR avec revue humaine.
-- Le validateur Rust, le hook pre-commit, les brouillons et le moteur de publication Git sont fournis ; les skills ne sont pas encore développés.
-
-## Validation locale en Rust (phase 1)
-
-**Prérequis** : Git et toolchain Rust stable (Cargo). Sous Windows, installer aussi les outils de compilation adaptés à la cible Rust choisie (MSVC et Windows SDK pour `*-windows-msvc`, ou chaîne MinGW pour `*-windows-gnu`). L'installation du hook ne modifie que la configuration Git **de votre clone**, jamais GitHub.
+Pour initialiser ou contrôler manuellement le clone :
 
 ```bash
-# Depuis la racine du clone RustkinsActivity
 cargo test
-cargo run -- validate                  # fichiers Markdown du working tree
-cargo run -- validate --staged         # fichiers Markdown de l'index Git
-cargo run -- setup                     # active core.hooksPath=.githooks
-git config --local --get core.hooksPath
+cargo run -- setup
+cargo run -- validate
+cargo run -- validate --staged
 ```
 
-Après `setup`, chaque `git commit` déclenche automatiquement `.githooks/pre-commit`. Le hook extrait l'index dans un dossier temporaire, y compile le validateur avec le `Cargo.lock` indexé, puis exécute `validate --staged` depuis le clone : il vérifie **les versions indexées** du code, du schéma et des activités, indépendamment des modifications non indexées, et refuse un commit invalide.
+`setup` configure `core.hooksPath=.githooks` dans ce clone **sans écraser un hook personnalisé existant**. Lors d'un commit, le hook pré-commit valide le contenu **indexé**, indépendamment des modifications non indexées. L'absence de CI serveur signifie que les hooks restent une convention locale : les agents ne doivent jamais les contourner.
 
-La validation inclut le schéma JSON Draft 2020-12 (formats dates/URI), l'organisation `activities/YYYY/MM/<Profil>/<id>.md`, le mois de début UTC, les quatre sections obligatoires, les timestamps, l'unicité de l'ID et les transitions Git, notamment l'**immutabilité totale** des activités `completed` et `abandoned`. Les suppressions et déplacements de fiches sont refusés dans le mode `--staged`.
+## Commandes de la CLI
 
-Le setup **refuse de remplacer** un `core.hooksPath` personnalisé ou de désactiver un hook `.git/hooks/pre-commit` existant : il faut résoudre manuellement cette situation avant de poursuivre. Si Cargo manque ou si la compilation échoue, le hook bloque le commit. Ce mécanisme est une **convention locale des agents**, pas une validation serveur : Git permet de contourner un hook local ; **les agents n'ont pas le droit** de le faire.
+Les commandes suivantes s'exécutent depuis le clone RustkinsActivity, avec le même dossier de brouillons pour Codex et Claude Code.
 
-Le projet ne contient pas de pipeline CI. `Cargo.lock` fige les versions résolues et fait partie du dépôt. Les moteurs de brouillons et de publication réutilisent ce validateur.
+```text
+cargo run -- discover --drafts-dir <dossier> --profile <Timothy|Alexis|Loick>
+cargo run -- prepare-create --drafts-dir <dossier> --input <creation.json>
+cargo run -- prepare-patch --drafts-dir <dossier> --input <modification.json>
+cargo run -- publish --drafts-dir <dossier> <operation_id>
+cargo run -- recover --drafts-dir <dossier>
+cargo run -- validate [--staged]
+cargo run -- setup
+```
 
-## Brouillons locaux en Rust (phase 2)
+L'agent recherche les brouillons et activités **avant toute création** et reprend automatiquement une intervention correspondante si elle est clairement identifiable. Les commandes `prepare-*` enregistrent une intention sans modifier le clone ; `publish` applique, valide, committe et pousse cette intention sur `origin/main` sous verrou local. `recover` traite les publications interrompues. **Seule la confirmation distante vaut publication réussie.**
 
-Le module public `rustkins_activity::drafts` prépare des opérations `create` ou `patch` dans un répertoire configurable **hors du clone**. Il fournit `DraftStore::prepare_create`, `prepare_patch`, `load`, `list`, `set_state` et `Draft::apply`. L'application renvoie un document en mémoire ; elle ne modifie pas le working tree et n'effectue aucun commit ou push. Les détails du contrat, les changements pris en charge et un exemple d'utilisation figurent dans [docs/drafts-api.md](docs/drafts-api.md).
+Une activité significative est ouverte en `in_progress` ; une intervention courte peut être créée directement en `completed`. Les activités `completed` et `abandoned` sont immuables : tout travail ultérieur devient une nouvelle fiche. Le champ `repositories` contient un ou plusieurs dépôts concernés ; `work_item_id` reste facultatif.
 
-## Publication Git locale (phase 3)
+## Documentation de référence
 
-`Publisher` publie un brouillon sur `origin/main` depuis le clone `main` partagé par les agents du développeur. Utiliser un dossier de brouillons persistant hors du clone. Les commandes `publish --drafts-dir <dossier> <operation_id>` et `recover --drafts-dir <dossier>`, leurs garanties et leurs limites sont décrites dans [docs/publication-api.md](docs/publication-api.md).
+| Besoin | Référence |
+| --- | --- |
+| Format, états, granularité, reviews et relations Azure | [Workflow des activités](docs/activity-workflow.md) |
+| Frontmatter YAML et structure des fiches | [JSON Schema](schemas/activity.schema.json) et [template](templates/activity.md) |
+| Opérations ciblées, compatibilité et idempotence | [Contrat de publication](docs/publication-contract.md) |
+| Types Rust et stockage des brouillons | [API des brouillons](docs/drafts-api.md) |
+| Verrou, commit/push, erreurs et reprise | [API de publication Git](docs/publication-api.md) |
+| Commandes `discover` et `prepare-*` | [Interface CLI pour agents](docs/agent-cli.md) |
+| Installation et instructions Codex/Claude Code | [RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills) |
+
+## Règles essentielles
+
+- **Une activité = une intervention cohérente par responsable humain**, pas une session IA, un dépôt, une PR ou un ticket.
+- Le même travail peut traverser plusieurs sessions et plusieurs dépôts. Le changement d'objectif est autorisé uniquement avant clôture et doit être journalisé.
+- Par défaut, `completed` signifie travail vérifié et livrable publié (une PR ouverte peut suffire) ; review/merge uniquement si prévus dans le périmètre.
+- La fin d'une activité n'entraîne **aucune** transition automatique du work item Azure.
+- Ne jamais inventer des durées ni des preuves de tests, stocker des secrets, retranscrire les conversations privées, ou pousser de force pour résoudre un conflit Git.
+- Fiches quotidiennes : push direct sur `main` par la CLI ; modifications de code, schéma, templates, conventions et scripts : **PR avec revue**.
