@@ -1,4 +1,4 @@
-# API Rust des brouillons (phase 2)
+# API Rust des brouillons
 
 Le module public `rustkins_activity::drafts` prépare, conserve et applique une intention sur une seule activité. `DraftStore::new(drafts_root, repository_root)` exige un répertoire de brouillons hors du working tree. Il crée `drafts_root/<operation_id>/operation.json` et, pour `create`, `content.md`. Un appel ultérieur à `load(operation_id)` retrouve les mêmes identifiants, dates et changements ; `list()` permet de retrouver les brouillons conservés. Les états locaux sont `prepared`, `publishing`, `committed_local`, `published` et `needs_resolution` ; `set_state` écrit leur transition de façon atomique. Les transitions après `prepared` sont gérées par le [moteur de publication](publication-api.md).
 
