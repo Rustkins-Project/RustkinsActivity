@@ -198,7 +198,8 @@ pub struct AppliedDocument {
     pub changed: bool,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct CreateInput {
     pub title: String,
     pub profile: String,

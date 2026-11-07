@@ -4,6 +4,8 @@ Journal d'activités partagé de l'équipe de développement Rustkins. Ce dépô
 
 Ce dépôt **ne remplace pas Azure Boards** : les User Stories, Tasks, Bugs, états officiels, itérations et indicateurs de sprint restent gérés dans Azure DevOps. Les sources de code et les pull requests restent sur GitHub ; la documentation et les décisions durables sont conservées dans RustkinsDocs.
 
+Le dépôt séparé `RustkinsSkills` installe le même skill pour Codex et Claude Code. Pour la phase 4, la CLI expose également `discover`, `prepare-create` et `prepare-patch` ; voir [l'interface des agents](docs/agent-cli.md). La recherche sémantique des activités et la décision de reprise restent aux agents, avant toute préparation.
+
 ## Structure
 
 ```text
