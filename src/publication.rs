@@ -228,6 +228,15 @@ impl Publisher {
         }
 
         for attempt in 0..MAX_PUSH_ATTEMPTS {
+            let parent = git(&self.root, &["rev-parse", "HEAD^"])?;
+            if !git_ok(
+                &self.root,
+                &["merge-base", "--is-ancestor", parent.trim(), "origin/main"],
+            )? {
+                return Err(PublishError::Unsafe(
+                    "commit local inconnu sous la publication : arrêt avant push".into(),
+                ));
+            }
             let push = git(&self.root, &["push", "origin", "HEAD:refs/heads/main"]);
             // Even a failed push may have reached the server before a timeout.
             self.fetch()?;
@@ -237,7 +246,10 @@ impl Publisher {
             }
             let remote = self.remote_head()?;
             let local = self.head()?;
-            if remote == local {
+            if git_ok(
+                &self.root,
+                &["merge-base", "--is-ancestor", &remote, &local],
+            )? {
                 return Err(PublishError::Git(format!(
                     "push non confirmé pour {id} : {}",
                     push.err()
@@ -460,6 +472,14 @@ impl Publisher {
 
     fn fast_forward(&self) -> Result<()> {
         self.require_clean()?;
+        if !git_ok(
+            &self.root,
+            &["merge-base", "--is-ancestor", "HEAD", "origin/main"],
+        )? {
+            return Err(PublishError::Unsafe(
+                "commit local inconnu : arrêt avant publication".into(),
+            ));
+        }
         git(&self.root, &["merge", "--ff-only", "origin/main"])?;
         Ok(())
     }

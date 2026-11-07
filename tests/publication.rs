@@ -433,3 +433,86 @@ fn rejects_a_remote_marker_without_the_draft_content() {
         DraftState::Prepared
     );
 }
+
+#[test]
+fn refuses_to_publish_an_unrelated_local_commit() {
+    let f = fixture();
+    let publisher = publisher(&f.first, &f.drafts_first);
+    let remote_before = git(&f.remote, &["rev-parse", "main"]);
+    fs::write(f.first.join("README.md"), "unreviewed structural change").unwrap();
+    git(&f.first, &["add", "--", "README.md"]);
+    git(&f.first, &["commit", "-m", "local structural change"]);
+    let local = git(&f.first, &["rev-parse", "HEAD"]);
+    let id = create(publisher.store(), "Publication isolée");
+
+    let error = publisher.publish(&id).unwrap_err().to_string();
+    assert!(error.contains("commit local inconnu"));
+    assert_eq!(git(&f.first, &["rev-parse", "HEAD"]), local);
+    assert_eq!(git(&f.remote, &["rev-parse", "main"]), remote_before);
+    assert_eq!(
+        publisher.store().load(&id).unwrap().operation.state,
+        DraftState::Prepared
+    );
+}
+
+#[test]
+fn push_rejection_without_remote_advance_remains_retryable() {
+    let f = fixture();
+    let publisher = publisher(&f.first, &f.drafts_first);
+    let id = create(publisher.store(), "Push temporairement refusé");
+    let remote_before = git(&f.remote, &["rev-parse", "main"]);
+    let hook = f.remote.join("hooks/pre-receive");
+    fs::write(&hook, "#!/bin/sh\nexit 1\n").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut permissions = fs::metadata(&hook).unwrap().permissions();
+        permissions.set_mode(0o755);
+        fs::set_permissions(&hook, permissions).unwrap();
+    }
+
+    let error = publisher.publish(&id).unwrap_err().to_string();
+    assert!(error.contains("push non confirmé"));
+    assert_eq!(
+        publisher.store().load(&id).unwrap().operation.state,
+        DraftState::CommittedLocal
+    );
+    assert_eq!(git(&f.remote, &["rev-parse", "main"]), remote_before);
+    let local_commit = git(&f.first, &["rev-parse", "HEAD"]);
+    fs::remove_file(hook).unwrap();
+    assert_eq!(publisher.publish(&id).unwrap(), local_commit);
+    assert!(remote_contains(&f, &local_commit));
+}
+
+#[test]
+fn refuses_a_known_operation_commit_on_top_of_unknown_local_history() {
+    let f = fixture();
+    let publisher = publisher(&f.first, &f.drafts_first);
+    let id = create(publisher.store(), "Historique local inconnu");
+    fs::write(f.first.join("README.md"), "unreviewed structural change").unwrap();
+    git(&f.first, &["add", "--", "README.md"]);
+    git(&f.first, &["commit", "-m", "local structural change"]);
+    let draft = publisher
+        .store()
+        .set_state(&id, DraftState::Publishing)
+        .unwrap();
+    let applied = draft.apply(None).unwrap();
+    let destination = f.first.join(&applied.path);
+    fs::create_dir_all(destination.parent().unwrap()).unwrap();
+    fs::write(&destination, applied.content).unwrap();
+    git(&f.first, &["add", "--", &draft.operation.path]);
+    let message = format!("activity: local\n\nRustkins-Activity-Operation: {id}");
+    git(&f.first, &["commit", "-m", &message]);
+    let remote_before = git(&f.remote, &["rev-parse", "main"]);
+
+    assert!(publisher
+        .publish(&id)
+        .unwrap_err()
+        .to_string()
+        .contains("commit local inconnu"));
+    assert_eq!(git(&f.remote, &["rev-parse", "main"]), remote_before);
+    assert_eq!(
+        publisher.store().load(&id).unwrap().operation.state,
+        DraftState::CommittedLocal
+    );
+}
