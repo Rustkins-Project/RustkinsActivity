@@ -218,6 +218,7 @@ impl Publisher {
         let head = self.head()?;
         if self.commit_operation(&head)? == Some(id.to_owned()) {
             self.require_clean()?;
+            self.verify_commit(&head, &draft)?;
             self.store.set_state(id, DraftState::CommittedLocal)?;
         } else {
             self.fast_forward()?;
@@ -474,8 +475,12 @@ impl Publisher {
     }
 
     fn head_file(&self, path: &str) -> Result<Option<String>> {
-        let spec = format!("HEAD:{path}");
-        if git(&self.root, &["ls-tree", "--name-only", "HEAD", "--", path])?
+        self.tree_file("HEAD", path)
+    }
+
+    fn tree_file(&self, commit: &str, path: &str) -> Result<Option<String>> {
+        let spec = format!("{commit}:{path}");
+        if git(&self.root, &["ls-tree", "--name-only", commit, "--", path])?
             .trim()
             .is_empty()
         {
@@ -499,10 +504,35 @@ impl Publisher {
         )?;
         for commit in matches.lines() {
             if self.commit_operation(commit)?.as_deref() == Some(id) {
+                self.verify_commit(commit, &self.store.load(id)?)?;
                 return Ok(Some(commit.to_owned()));
             }
         }
         Ok(None)
+    }
+
+    fn verify_commit(&self, commit: &str, draft: &Draft) -> Result<()> {
+        let path = &draft.operation.path;
+        let parents = git(&self.root, &["rev-list", "--parents", "-n", "1", commit])?;
+        let parts: Vec<_> = parents.split_whitespace().collect();
+        if parts.len() != 2 {
+            return Err(PublishError::Unsafe(format!(
+                "commit {commit} avec ID d'opération mais parents inattendus"
+            )));
+        }
+        let changed = git(
+            &self.root,
+            &["diff-tree", "--no-commit-id", "--name-only", "-r", commit],
+        )?;
+        let expected = draft
+            .apply(self.tree_file(parts[1], path)?.as_deref())?
+            .content;
+        if changed.trim() != path || self.tree_file(commit, path)?.as_deref() != Some(&expected) {
+            return Err(PublishError::Unsafe(format!(
+                "commit {commit} avec ID d'opération mais contenu différent du brouillon"
+            )));
+        }
+        Ok(())
     }
 }
 

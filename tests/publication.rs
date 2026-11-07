@@ -415,3 +415,21 @@ fn confirms_remote_after_interruption_and_preserves_hook_failure() {
     git(&f.first, &["config", "rustkins.test.block", "false"]);
     assert!(remote_contains(&f, &p.publish(&blocked).unwrap()));
 }
+
+#[test]
+fn rejects_a_remote_marker_without_the_draft_content() {
+    let f = fixture();
+    let a = publisher(&f.first, &f.drafts_first);
+    let id = create(a.store(), "Vérifier le marqueur");
+    fs::write(f.second.join("unrelated.txt"), "other change").unwrap();
+    git(&f.second, &["add", "--", "unrelated.txt"]);
+    let message = format!("unrelated\n\nRustkins-Activity-Operation: {id}");
+    git(&f.second, &["commit", "-m", &message]);
+    git(&f.second, &["push", "origin", "HEAD:refs/heads/main"]);
+    let error = a.publish(&id).unwrap_err().to_string();
+    assert!(error.contains("contenu différent du brouillon"));
+    assert_eq!(
+        a.store().load(&id).unwrap().operation.state,
+        DraftState::Prepared
+    );
+}
