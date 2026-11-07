@@ -385,7 +385,7 @@ impl DraftStore {
                 DraftState::Prepared | DraftState::CommittedLocal | DraftState::NeedsResolution
             ) | (
                 DraftState::CommittedLocal,
-                DraftState::Published | DraftState::NeedsResolution
+                DraftState::Publishing | DraftState::Published | DraftState::NeedsResolution
             ) | (DraftState::NeedsResolution, DraftState::Prepared)
         );
         if !valid && old != state {

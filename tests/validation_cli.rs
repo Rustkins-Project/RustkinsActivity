@@ -288,6 +288,7 @@ fn hook_uses_the_index_and_rejects_an_invalid_commit() {
         "drafts.rs",
         "lib.rs",
         "main.rs",
+        "publication.rs",
         "repository.rs",
         "validation.rs",
     ] {

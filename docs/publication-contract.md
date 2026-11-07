@@ -1,6 +1,6 @@
 # Contrat des brouillons ciblés et de la transaction de publication
 
-> **État : phase 2 livrée, phase 3 à développer**. La bibliothèque Rust fournit les brouillons et leur application ciblée. Le verrou et la publication Git automatique ne sont pas encore développés. Le fichier Markdown et son frontmatter YAML restent la source de vérité partagée. Voir [l'API des brouillons](drafts-api.md) pour le format concret de `operation.json`.
+> **État : phase 3 livrée**. La bibliothèque Rust fournit les brouillons, leur application ciblée, le verrou interprocessus et la publication Git. Le fichier Markdown et son frontmatter YAML restent la source de vérité partagée. Voir [l'API des brouillons](drafts-api.md), [la publication Git](publication-api.md) et le format concret de `operation.json`.
 
 ## 1. Responsabilités et stockage local
 
