@@ -99,38 +99,27 @@ fn worktree_content(root: &Path, path: &str) -> Result<String, String> {
         .map_err(|error| format!("{path} : lecture impossible : {error}"))
 }
 
-fn indexed_paths(root: &Path) -> Result<Vec<String>, String> {
+fn indexed_paths(root: &Path, previous_paths: &HashSet<String>) -> Result<Vec<String>, String> {
     if !git_output(root, &["ls-files", "-u", "-z", "--", "activities/"])?.is_empty() {
         return Err("index Git non fusionné : résoudre le conflit avant validation".into());
     }
-    let deleted_or_renamed = paths_from_nul(git_output(
+    let tracked = paths_from_nul(git_output(
         root,
-        &[
-            "diff",
-            "--cached",
-            "--name-only",
-            "-z",
-            "--find-renames",
-            "--diff-filter=DR",
-            "--",
-            "activities/",
-        ],
+        &["ls-files", "--cached", "-z", "--", "activities/"],
     )?)?;
-    let removed: Vec<&str> = deleted_or_renamed
+    let tracked_set: HashSet<&str> = tracked.iter().map(String::as_str).collect();
+    let mut removed: Vec<&str> = previous_paths
         .iter()
         .map(String::as_str)
-        .filter(|path| path.ends_with(".md"))
+        .filter(|path| path.ends_with(".md") && !tracked_set.contains(path))
         .collect();
+    removed.sort_unstable();
     if !removed.is_empty() {
         return Err(format!(
             "la suppression ou le déplacement d'une activité n'est pas permis : {}",
             removed.join(", ")
         ));
     }
-    let tracked = paths_from_nul(git_output(
-        root,
-        &["ls-files", "--cached", "-z", "--", "activities/"],
-    )?)?;
     Ok(tracked
         .into_iter()
         .filter(|name| name.ends_with(".md"))
@@ -173,15 +162,15 @@ pub fn validate_repository(root: &Path, staged: bool) -> Result<usize, String> {
         .map_err(|error| format!("JSON Schema invalide : {error}"))?;
     let validator = compile_schema(&schema)?;
 
-    let paths = if staged {
-        indexed_paths(root)?
-    } else {
-        working_paths(root)?
-    };
     let previous_paths = if staged {
         head_paths(root)?
     } else {
         HashSet::new()
+    };
+    let paths = if staged {
+        indexed_paths(root, &previous_paths)?
+    } else {
+        working_paths(root)?
     };
     let mut errors = Vec::new();
     let mut seen_ids: HashMap<String, String> = HashMap::new();

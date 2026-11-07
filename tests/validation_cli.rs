@@ -146,6 +146,18 @@ fn rejects_deleting_an_activity() {
 }
 
 #[test]
+fn rejects_renaming_an_activity_to_a_non_markdown_file() {
+    let dir = fixture();
+    let renamed = "activities/2026/11/Timothy/activity-test.txt";
+    fs::rename(dir.path().join(ACTIVITY_PATH), dir.path().join(renamed)).unwrap();
+    git(dir.path(), &["add", "-A", "activities"]);
+
+    let rejected = cli(dir.path(), &["validate", "--staged"]);
+    assert!(!rejected.status.success());
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains(ACTIVITY_PATH));
+}
+
+#[test]
 fn setup_respects_an_existing_custom_hooks_path() {
     let dir = fixture();
     fs::create_dir_all(dir.path().join(".githooks")).unwrap();

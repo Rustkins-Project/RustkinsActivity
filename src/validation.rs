@@ -58,9 +58,25 @@ pub fn parse_document(content: &str) -> Result<Activity, String> {
     let mut sections = BTreeMap::new();
     let mut current: Option<String> = None;
     let mut contents = String::new();
+    let mut fence: Option<(char, usize)> = None;
 
     for line in body.lines() {
-        if let Some(name) = line.strip_prefix("## ") {
+        let inside_fence = fence.is_some();
+        if let Some((marker, length, rest)) = fence_marker(line) {
+            if let Some((open_marker, open_length)) = fence {
+                if marker == open_marker && length >= open_length && rest.trim().is_empty() {
+                    fence = None;
+                }
+            } else if marker != '`' || !rest.contains('`') {
+                fence = Some((marker, length));
+            }
+        }
+        let heading = if inside_fence || fence.is_some() {
+            None
+        } else {
+            line.strip_prefix("## ")
+        };
+        if let Some(name) = heading {
             if let Some(previous) = current.take() {
                 if sections
                     .insert(previous.clone(), contents.trim().to_owned())
@@ -85,6 +101,22 @@ pub fn parse_document(content: &str) -> Result<Activity, String> {
         }
     }
     Ok(Activity { metadata, sections })
+}
+
+fn fence_marker(line: &str) -> Option<(char, usize, &str)> {
+    let trimmed = line.trim_start_matches(' ');
+    if line.len() - trimmed.len() > 3 {
+        return None;
+    }
+    let marker = trimmed.chars().next()?;
+    if marker != '`' && marker != '~' {
+        return None;
+    }
+    let length = trimmed
+        .bytes()
+        .take_while(|byte| *byte == marker as u8)
+        .count();
+    (length >= 3).then_some((marker, length, &trimmed[length..]))
 }
 
 pub fn compile_schema(schema: &Value) -> Result<Validator, String> {
@@ -300,6 +332,25 @@ Tests en cours.
     #[test]
     fn normal_activity_is_valid() {
         assert!(validate_document(PATH, VALID, &schema()).is_ok());
+    }
+
+    #[test]
+    fn headings_inside_fenced_code_are_part_of_the_section() {
+        for fence in ["```", "~~~"] {
+            let example = format!(
+                "- Début de l'intervention.\n{fence}markdown\n## Journal\n## Autre titre\n{fence}"
+            );
+            let content = VALID.replace("- Début de l'intervention.", &example);
+            let activity = validate_document(PATH, &content, &schema()).unwrap();
+            assert!(activity.section("Journal").contains("## Journal"));
+
+            let rewritten = content.replace("## Autre titre", "## Titre modifié");
+            let old = parse_document(&content).unwrap();
+            let new = parse_document(&rewritten).unwrap();
+            assert!(validate_update(&old, &new, &content, &rewritten)
+                .iter()
+                .any(|error| error.contains("Journal")));
+        }
     }
 
     #[test]
