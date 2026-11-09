@@ -25,14 +25,14 @@ cargo activity validate --staged
 
 ## Commandes de la CLI
 
-Les commandes suivantes s'exécutent depuis le clone RustkinsActivity, avec le même dossier de brouillons pour Codex et Claude Code. `--drafts-dir` et `--profile` peuvent être omis si `RUSTKINS_DRAFTS_DIR` et `RUSTKINS_PROFILE` sont définies ; une option passée explicitement reste prioritaire.
+Les commandes suivantes s'exécutent depuis le clone RustkinsActivity, avec le même dossier de brouillons pour Codex et Claude Code. Ces commandes supposent `RUSTKINS_DRAFTS_DIR` et `RUSTKINS_PROFILE` définies ; sinon, ajouter `--drafts-dir <dossier>` et, pour `discover`, `--profile <Timothy|Alexis|Loick>`. Une option passée explicitement reste prioritaire.
 
 ```text
-cargo activity discover --drafts-dir <dossier> --profile <Timothy|Alexis|Loick>
-cargo activity prepare-create --drafts-dir <dossier> --input <creation.json>
-cargo activity prepare-patch --drafts-dir <dossier> --input <modification.json>
-cargo activity publish --drafts-dir <dossier> <operation_id>
-cargo activity recover --drafts-dir <dossier>
+cargo activity discover
+cargo activity prepare-create --input <creation.json>
+cargo activity prepare-patch --input <modification.json>
+cargo activity publish <operation_id>
+cargo activity recover
 cargo activity validate [--staged]
 cargo activity setup
 ```

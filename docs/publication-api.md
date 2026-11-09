@@ -11,11 +11,11 @@ let commit = publisher.publish(operation_id)?; // SHA confirmé sur origin/main
 # Ok::<(), rustkins_activity::publication::PublishError>(())
 ```
 
-Depuis un clone partagé **sur `main`**, avec `git config user.name/user.email` renseignés et le hook installé par `cargo activity setup` :
+Depuis un clone partagé **sur `main`**, avec `git config user.name/user.email` renseignés, le hook installé par `cargo activity setup` et `RUSTKINS_DRAFTS_DIR` pointant vers le dossier persistant hors clone (sinon, ajouter `--drafts-dir <dossier>`) :
 
 ```bash
-cargo activity publish --drafts-dir /chemin/persistant/hors-clone/drafts <operation_id>
-cargo activity recover --drafts-dir /chemin/persistant/hors-clone/drafts
+cargo activity publish <operation_id>
+cargo activity recover
 ```
 
 `publish` reprend d'abord toute transaction locale `publishing` ou `committed_local` dans le même dossier. `recover` reprend toutes ces transactions ; un brouillon encore `prepared` se relance avec `publish <operation_id>`. `needs_resolution` conserve le brouillon et demande une décision explicite ; après correction de l'intention, le contrat de phase 2 permet `set_state(operation_id, Prepared)`. Une erreur réseau ne signifie jamais « publié » : relancer la même commande après retour du réseau. La sortie n'annonce un SHA que lorsque le commit portant l'ID d'opération est trouvé dans `origin/main` après `fetch`.
