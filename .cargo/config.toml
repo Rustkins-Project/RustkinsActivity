@@ -1,0 +1,2 @@
+[alias]
+activity = "run --quiet --"

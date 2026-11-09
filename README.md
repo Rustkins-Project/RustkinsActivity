@@ -12,13 +12,13 @@ Prérequis : Git et Rust/Cargo installés, accès GitHub à ce dépôt ; sur Win
 
 Pour un usage courant avec les agents, privilégier [l'installateur RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills#installation-windows-et-linux), qui configure le profil humain, les chemins, le hook Git et les deux skills.
 
-Pour initialiser ou contrôler manuellement le clone :
+Pour initialiser ou contrôler manuellement le clone (`cargo activity` est un alias de `cargo run --quiet --`, défini dans `.cargo/config.toml`) :
 
 ```bash
 cargo test
-cargo run -- setup
-cargo run -- validate
-cargo run -- validate --staged
+cargo activity setup
+cargo activity validate
+cargo activity validate --staged
 ```
 
 `setup` configure `core.hooksPath=.githooks` dans ce clone **sans écraser un hook personnalisé existant**. Lors d'un commit, le hook pré-commit valide le contenu **indexé**, indépendamment des modifications non indexées. L'absence de CI serveur signifie que les hooks restent une convention locale : les agents ne doivent jamais les contourner.
@@ -28,13 +28,13 @@ cargo run -- validate --staged
 Les commandes suivantes s'exécutent depuis le clone RustkinsActivity, avec le même dossier de brouillons pour Codex et Claude Code.
 
 ```text
-cargo run -- discover --drafts-dir <dossier> --profile <Timothy|Alexis|Loick>
-cargo run -- prepare-create --drafts-dir <dossier> --input <creation.json>
-cargo run -- prepare-patch --drafts-dir <dossier> --input <modification.json>
-cargo run -- publish --drafts-dir <dossier> <operation_id>
-cargo run -- recover --drafts-dir <dossier>
-cargo run -- validate [--staged]
-cargo run -- setup
+cargo activity discover --drafts-dir <dossier> --profile <Timothy|Alexis|Loick>
+cargo activity prepare-create --drafts-dir <dossier> --input <creation.json>
+cargo activity prepare-patch --drafts-dir <dossier> --input <modification.json>
+cargo activity publish --drafts-dir <dossier> <operation_id>
+cargo activity recover --drafts-dir <dossier>
+cargo activity validate [--staged]
+cargo activity setup
 ```
 
 L'agent recherche les brouillons et activités **avant toute création** et reprend automatiquement une intervention correspondante si elle est clairement identifiable. Les commandes `prepare-*` enregistrent une intention sans modifier le clone ; `publish` applique, valide, committe et pousse cette intention sur `origin/main` sous verrou local. `recover` traite les publications interrompues. **Seule la confirmation distante vaut publication réussie.**

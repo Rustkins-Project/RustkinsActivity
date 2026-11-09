@@ -3,11 +3,11 @@
 Les commandes ci-dessous complètent `validate`, `setup`, `publish` et `recover`. Elles s'exécutent depuis le clone RustkinsActivity configuré pour le développeur. Le dossier de brouillons est persistant et **hors du clone**. Codex et Claude Code utilisent le même clone et ce même dossier.
 
 ```text
-cargo run -- discover --drafts-dir <dossier> --profile <Timothy|Alexis|Loick>
-cargo run -- prepare-create --drafts-dir <dossier> --input <fichier.json>
-cargo run -- prepare-patch --drafts-dir <dossier> --input <fichier.json>
-cargo run -- publish --drafts-dir <dossier> <operation_id>
-cargo run -- recover --drafts-dir <dossier>
+cargo activity discover --drafts-dir <dossier> --profile <Timothy|Alexis|Loick>
+cargo activity prepare-create --drafts-dir <dossier> --input <fichier.json>
+cargo activity prepare-patch --drafts-dir <dossier> --input <fichier.json>
+cargo activity publish --drafts-dir <dossier> <operation_id>
+cargo activity recover --drafts-dir <dossier>
 ```
 
 `discover` récupère `origin/main` sans toucher à la branche de travail. Son JSON contient les brouillons du profil (opérations et contenu pour `create`) et les activités publiées du profil avec métadonnées, sections, texte et SHA-256 de chaque section. Il inclut les fiches terminales comme contexte. Aucune recherche sémantique ou décision de reprise n'est codée dans la CLI ; le skill compare objectif, responsable, dépôts et références avant de créer. Si le `fetch` échoue, la découverte échoue : ne pas créer une activité depuis une vue distante périmée. Les brouillons demeurent sur disque.
