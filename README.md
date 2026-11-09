@@ -27,6 +27,25 @@ cargo activity validate --staged
 
 Les commandes suivantes s'exécutent depuis le clone RustkinsActivity, avec le même dossier de brouillons pour Codex et Claude Code. Ces commandes supposent `RUSTKINS_DRAFTS_DIR` et `RUSTKINS_PROFILE` définies ; sinon, ajouter `--drafts-dir <dossier>` et, pour `discover`, `--profile <Timothy|Alexis|Loick>`. Une option passée explicitement reste prioritaire.
 
+À définir une seule fois par poste, puis ouvrir un nouveau terminal :
+
+| Variable | Valeur |
+| --- | --- |
+| `RUSTKINS_DRAFTS_DIR` | Dossier persistant de brouillons, hors du clone (le `drafts_dir` de `~/.rustkins-skills/config.json`) |
+| `RUSTKINS_PROFILE` | `Timothy`, `Alexis` ou `Loick` |
+
+```powershell
+# Windows
+setx RUSTKINS_DRAFTS_DIR "<dossier>"
+setx RUSTKINS_PROFILE "<profil>"
+```
+
+```bash
+# Linux : à ajouter à ~/.bashrc
+export RUSTKINS_DRAFTS_DIR="<dossier>"
+export RUSTKINS_PROFILE="<profil>"
+```
+
 ```text
 cargo activity discover
 cargo activity prepare-create --input <creation.json>

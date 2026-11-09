@@ -1,6 +1,6 @@
 # Interface CLI pour les skills Codex et Claude Code
 
-Les commandes ci-dessous complètent `validate`, `setup`, `publish` et `recover`. Elles s'exécutent depuis le clone RustkinsActivity configuré pour le développeur. Le dossier de brouillons est persistant et **hors du clone**. Codex et Claude Code utilisent le même clone et ce même dossier. Ces commandes supposent `RUSTKINS_DRAFTS_DIR` et `RUSTKINS_PROFILE` définies ; sinon, ajouter `--drafts-dir <dossier>` et, pour `discover`, `--profile <Timothy|Alexis|Loick>`. Une option passée explicitement reste prioritaire.
+Les commandes ci-dessous complètent `validate`, `setup`, `publish` et `recover`. Elles s'exécutent depuis le clone RustkinsActivity configuré pour le développeur. Le dossier de brouillons est persistant et **hors du clone**. Codex et Claude Code utilisent le même clone et ce même dossier. Ces commandes supposent `RUSTKINS_DRAFTS_DIR` et `RUSTKINS_PROFILE` définies ; sinon, ajouter `--drafts-dir <dossier>` et, pour `discover`, `--profile <Timothy|Alexis|Loick>`. Une option passée explicitement reste prioritaire. Voir [comment définir ces variables](../README.md#commandes-de-la-cli).
 
 ```text
 cargo activity discover

@@ -11,7 +11,7 @@ let commit = publisher.publish(operation_id)?; // SHA confirmé sur origin/main
 # Ok::<(), rustkins_activity::publication::PublishError>(())
 ```
 
-Depuis un clone partagé **sur `main`**, avec `git config user.name/user.email` renseignés, le hook installé par `cargo activity setup` et `RUSTKINS_DRAFTS_DIR` pointant vers le dossier persistant hors clone (sinon, ajouter `--drafts-dir <dossier>`) :
+Depuis un clone partagé **sur `main`**, avec `git config user.name/user.email` renseignés, le hook installé par `cargo activity setup` et `RUSTKINS_DRAFTS_DIR` ([définition](../README.md#commandes-de-la-cli)) pointant vers le dossier persistant hors clone (sinon, ajouter `--drafts-dir <dossier>`) :
 
 ```bash
 cargo activity publish <operation_id>
