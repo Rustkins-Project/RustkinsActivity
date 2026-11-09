@@ -132,6 +132,22 @@ fn cli_discovers_and_reuses_published_activity_across_agents() {
         ],
     ))
     .unwrap();
+    let from_env = Command::new(env!("CARGO_BIN_EXE_rustkins-activity"))
+        .current_dir(&clone)
+        .arg("discover")
+        .env("RUSTKINS_DRAFTS_DIR", drafts_path)
+        .env("RUSTKINS_PROFILE", "Timothy")
+        .output()
+        .unwrap();
+    assert!(
+        from_env.status.success(),
+        "{}",
+        String::from_utf8_lossy(&from_env.stderr)
+    );
+    assert_eq!(
+        serde_json::from_slice::<Value>(&from_env.stdout).unwrap(),
+        found
+    );
     assert_eq!(found["activities"].as_array().unwrap().len(), 1);
     assert_eq!(found["activities"][0]["metadata"]["agent"], "codex");
     assert_eq!(

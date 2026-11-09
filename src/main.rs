@@ -33,32 +33,32 @@ enum Commands {
     Setup,
     /// Publie un brouillon conservé hors du clone sur origin/main.
     Publish {
-        #[arg(long)]
+        #[arg(long, env = "RUSTKINS_DRAFTS_DIR")]
         drafts_dir: PathBuf,
         operation_id: String,
     },
     /// Reprend les transactions interrompues dans ce clone.
     Recover {
-        #[arg(long)]
+        #[arg(long, env = "RUSTKINS_DRAFTS_DIR")]
         drafts_dir: PathBuf,
     },
     /// Recherche les brouillons locaux et les activités publiées du profil.
     Discover {
-        #[arg(long)]
+        #[arg(long, env = "RUSTKINS_DRAFTS_DIR")]
         drafts_dir: PathBuf,
-        #[arg(long)]
+        #[arg(long, env = "RUSTKINS_PROFILE")]
         profile: String,
     },
     /// Prépare une création depuis un fichier JSON CreateInput.
     PrepareCreate {
-        #[arg(long)]
+        #[arg(long, env = "RUSTKINS_DRAFTS_DIR")]
         drafts_dir: PathBuf,
         #[arg(long)]
         input: PathBuf,
     },
     /// Prépare un patch ciblé depuis {"path": "activities/...", "changes": [...]}.
     PreparePatch {
-        #[arg(long)]
+        #[arg(long, env = "RUSTKINS_DRAFTS_DIR")]
         drafts_dir: PathBuf,
         #[arg(long)]
         input: PathBuf,

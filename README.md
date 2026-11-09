@@ -25,7 +25,7 @@ cargo activity validate --staged
 
 ## Commandes de la CLI
 
-Les commandes suivantes s'exécutent depuis le clone RustkinsActivity, avec le même dossier de brouillons pour Codex et Claude Code.
+Les commandes suivantes s'exécutent depuis le clone RustkinsActivity, avec le même dossier de brouillons pour Codex et Claude Code. `--drafts-dir` et `--profile` peuvent être omis si `RUSTKINS_DRAFTS_DIR` et `RUSTKINS_PROFILE` sont définies ; une option passée explicitement reste prioritaire.
 
 ```text
 cargo activity discover --drafts-dir <dossier> --profile <Timothy|Alexis|Loick>
