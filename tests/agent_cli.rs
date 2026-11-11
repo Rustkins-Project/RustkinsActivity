@@ -67,12 +67,16 @@ fn cli_discovers_and_reuses_published_activity_across_agents() {
     run(&clone, "git", &["config", "core.hooksPath", ".githooks"]);
 
     let create_input = temp.path().join("create.json");
+    let config = temp.path().join("config.json");
+    fs::write(
+        &config,
+        json!({"profile": "Timothy", "author": "T-Rogier", "drafts_dir": drafts}).to_string(),
+    )
+    .unwrap();
     fs::write(
         &create_input,
         json!({
             "title": "Corriger deux dépôts",
-            "profile": "Timothy",
-            "author": "T-Rogier",
             "agent": "codex",
             "repositories": ["Rustkins-Project/RustkinsActivity"],
             "activity_type": "bugfix",
@@ -92,9 +96,9 @@ fn cli_discovers_and_reuses_published_activity_across_agents() {
     let creation: Value = serde_json::from_str(&cli(
         &clone,
         &[
+            "--config",
+            config.to_str().unwrap(),
             "prepare-create",
-            "--drafts-dir",
-            drafts_path,
             "--input",
             create_input.to_str().unwrap(),
         ],
@@ -117,7 +121,12 @@ fn cli_discovers_and_reuses_published_activity_across_agents() {
     assert_eq!(pending["activities"].as_array().unwrap().len(), 0);
     cli(
         &clone,
-        &["publish", "--drafts-dir", drafts_path, operation_id],
+        &[
+            "--config",
+            config.to_str().unwrap(),
+            "publish",
+            operation_id,
+        ],
     );
 
     // A new Claude Code session sees the Codex-created activity and keeps its ID.
@@ -132,22 +141,40 @@ fn cli_discovers_and_reuses_published_activity_across_agents() {
         ],
     ))
     .unwrap();
-    let from_env = Command::new(env!("CARGO_BIN_EXE_rustkins-activity"))
+    let from_config = Command::new(env!("CARGO_BIN_EXE_rustkins-activity"))
         .current_dir(&clone)
+        .arg("--config")
+        .arg(&config)
         .arg("discover")
-        .env("RUSTKINS_DRAFTS_DIR", drafts_path)
-        .env("RUSTKINS_PROFILE", "Timothy")
         .output()
         .unwrap();
     assert!(
-        from_env.status.success(),
+        from_config.status.success(),
         "{}",
-        String::from_utf8_lossy(&from_env.stderr)
+        String::from_utf8_lossy(&from_config.stderr)
     );
     assert_eq!(
-        serde_json::from_slice::<Value>(&from_env.stdout).unwrap(),
+        serde_json::from_slice::<Value>(&from_config.stdout).unwrap(),
         found
     );
+    let mut wrong_identity: Value =
+        serde_json::from_slice(&fs::read(&create_input).unwrap()).unwrap();
+    wrong_identity["author"] = json!("another-login");
+    fs::write(&create_input, wrong_identity.to_string()).unwrap();
+    let rejected = Command::new(env!("CARGO_BIN_EXE_rustkins-activity"))
+        .current_dir(&clone)
+        .args([
+            "--config",
+            config.to_str().unwrap(),
+            "prepare-create",
+            "--input",
+            create_input.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(!rejected.status.success());
+    assert!(String::from_utf8_lossy(&rejected.stderr)
+        .contains("author ne correspond pas à la configuration locale"));
     assert_eq!(found["activities"].as_array().unwrap().len(), 1);
     assert_eq!(found["activities"][0]["metadata"]["agent"], "codex");
     assert_eq!(
@@ -171,9 +198,9 @@ fn cli_discovers_and_reuses_published_activity_across_agents() {
     let patch: Value = serde_json::from_str(&cli(
         &clone,
         &[
+            "--config",
+            config.to_str().unwrap(),
             "prepare-patch",
-            "--drafts-dir",
-            drafts_path,
             "--input",
             patch_input.to_str().unwrap(),
         ],

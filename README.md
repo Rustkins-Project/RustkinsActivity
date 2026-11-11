@@ -25,26 +25,9 @@ cargo activity validate --staged
 
 ## Commandes de la CLI
 
-Les commandes suivantes s'exécutent depuis le clone RustkinsActivity, avec le même dossier de brouillons pour Codex et Claude Code. Ces commandes supposent `RUSTKINS_DRAFTS_DIR` et `RUSTKINS_PROFILE` définies ; sinon, ajouter `--drafts-dir <dossier>` et, pour `discover`, `--profile <Timothy|Alexis|Loick>`. Une option passée explicitement reste prioritaire.
+Les commandes suivantes s'exécutent depuis le clone RustkinsActivity. La CLI lit `profile`, `author` et `drafts_dir` dans `~/.rustkins-skills/config.json`, créé par [l'installateur RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills#installation-windows-et-linux). Pour utiliser un autre fichier, passer `--config <fichier>` ; `--drafts-dir` et `--profile` restent des options explicites prioritaires. Sans configuration, ces options restent nécessaires. `validate` et `setup` n'ont pas besoin de configuration.
 
-À définir une seule fois par poste, puis ouvrir un nouveau terminal :
-
-| Variable | Valeur |
-| --- | --- |
-| `RUSTKINS_DRAFTS_DIR` | Dossier persistant de brouillons, hors du clone (le `drafts_dir` de `~/.rustkins-skills/config.json`) |
-| `RUSTKINS_PROFILE` | `Timothy`, `Alexis` ou `Loick` |
-
-```powershell
-# Windows
-setx RUSTKINS_DRAFTS_DIR "<dossier>"
-setx RUSTKINS_PROFILE "<profil>"
-```
-
-```bash
-# Linux : à ajouter à ~/.bashrc
-export RUSTKINS_DRAFTS_DIR="<dossier>"
-export RUSTKINS_PROFILE="<profil>"
-```
+Le lanceur installé sous `~/.rustkins-skills/shared/activity.py` lit aussi `activity_clone` dans ce même fichier, puis exécute la CLI depuis le bon clone. Les agents l'appellent avec `python` (Windows) ou `python3` (Linux) depuis n'importe quel dossier. Le JSON passé à `prepare-create` peut omettre `profile` et `author` : la CLI les renseigne depuis la configuration et rejette une valeur contradictoire.
 
 ```text
 cargo activity discover
