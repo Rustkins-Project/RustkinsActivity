@@ -57,6 +57,10 @@ fn fixture() -> Fixture {
     )
     .unwrap();
     git(&seed, &["add", "--", "schemas", "activities", ".githooks"]);
+    git(
+        &seed,
+        &["update-index", "--chmod=+x", "--", ".githooks/pre-commit"],
+    );
     git(&seed, &["commit", "--quiet", "-m", "baseline"]);
     git(
         temp.path(),
