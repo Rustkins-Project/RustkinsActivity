@@ -1,0 +1,178 @@
+name: RustkinsActivity CI/CD
+run-name: "${{ github.event_name == 'pull_request' && 'CI' || 'CD' }} PR #${{ github.event.number }}"
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths-ignore: &ignored-paths
+      - 'activities/**'
+      - 'docs/**'
+      - 'README.md'
+      - '.gitignore'
+  pull_request_target:
+    branches: [main]
+    types: [closed]
+    paths-ignore: *ignored-paths
+
+permissions: {}
+
+concurrency:
+  group: activity-${{ github.event_name }}-${{ github.event.number }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Tests (${{ matrix.runner }})
+    if: github.event_name == 'pull_request'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Test
+        run: cargo test --locked --all-targets
+
+  verify-ci:
+    name: Verify premerge CI
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+    steps:
+      - name: Verify CI for the merged PR head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for attempt in {1..100}; do
+            runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci-cd.yml/runs" \
+              -f event=pull_request -f head_sha="$PR_HEAD_SHA" -F per_page=100)
+            result=$(jq -r --arg title "CI PR #$PR_NUMBER" '
+              [.workflow_runs[] | select(.display_title == $title)]
+              | max_by(.run_number)
+              | if . == null then "missing"
+                elif .status == "completed" then .conclusion
+                else "pending" end' <<< "$runs")
+
+            case "$result" in
+              success) exit 0 ;;
+              missing)
+                if (( attempt >= 5 )); then
+                  echo "::error::No CI run found for PR #$PR_NUMBER at $PR_HEAD_SHA."
+                  exit 1
+                fi
+                ;;
+              pending) ;;
+              *)
+                echo "::error::CI for PR #$PR_NUMBER concluded with $result."
+                exit 1
+                ;;
+            esac
+            sleep 15
+          done
+          echo "::error::Timed out waiting for CI for PR #$PR_NUMBER."
+          exit 1
+
+  build:
+    name: Build (${{ matrix.platform }})
+    needs: verify-ci
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            platform: linux-x86_64
+            archive: rustkins-activity-linux-x86_64.tar.gz
+          - runner: windows-latest
+            platform: windows-x86_64
+            archive: rustkins-activity-windows-x86_64.zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out the merged commit from main
+        shell: bash
+        env:
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          git merge-base --is-ancestor "$MERGE_SHA" HEAD
+          git checkout --detach "$MERGE_SHA"
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Build release binary
+        run: cargo build --locked --release --bin rustkins-activity
+      - name: Package Linux binary
+        if: runner.os == 'Linux'
+        run: tar -czf rustkins-activity-linux-x86_64.tar.gz -C target/release rustkins-activity
+      - name: Package Windows binary
+        if: runner.os == 'Windows'
+        run: Compress-Archive -LiteralPath target/release/rustkins-activity.exe -DestinationPath rustkins-activity-windows-x86_64.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.platform }}
+          path: ${{ matrix.archive }}
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub releases
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+      - name: Publish Linux and Windows releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.number }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          assets=(dist/linux-x86_64/rustkins-activity-linux-x86_64.tar.gz
+                  dist/windows-x86_64/rustkins-activity-windows-x86_64.zip)
+          for asset in "${assets[@]}"; do
+            test -s "$asset"
+          done
+
+          for asset in "${assets[@]}"; do
+            platform=$(basename "$(dirname "$asset")")
+            tag="pr-$PR_NUMBER-$platform"
+            if release=$(gh release view "$tag" --json isDraft,targetCommitish,assets 2>/dev/null); then
+              if [[ $(jq -r '.isDraft' <<< "$release") == true ]]; then
+                test "$(jq -r '.targetCommitish' <<< "$release")" = "$MERGE_SHA"
+                gh release upload "$tag" "$asset" --clobber
+                gh release edit "$tag" --draft=false --latest=false
+              else
+                test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" = "$MERGE_SHA"
+                jq -e --arg asset "$(basename "$asset")" \
+                  'any(.assets[]; .name == $asset and .state == "uploaded")' <<< "$release" >/dev/null
+              fi
+            else
+              gh release create "$tag" "$asset" \
+                --target "$MERGE_SHA" \
+                --title "RustkinsActivity PR #$PR_NUMBER ($platform)" \
+                --notes "Binaire $platform pour la PR #$PR_NUMBER ($MERGE_SHA)." \
+                --latest=false
+            fi
+          done
