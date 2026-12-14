@@ -1,50 +1,26 @@
-name: RustkinsActivity CI/CD
-run-name: "${{ github.event_name == 'pull_request' && 'CI' || 'CD' }} PR #${{ github.event.number }}"
+name: RustkinsActivity CD
+run-name: "CD PR #${{ github.event.number }}"
 
 on:
-  pull_request:
+  pull_request_target:
     branches: [main]
-    types: [opened, synchronize, reopened]
-    paths-ignore: &ignored-paths
+    types: [closed]
+    # Keep these paths in sync with ci.yml.
+    paths-ignore:
       - 'activities/**'
       - 'docs/**'
       - 'README.md'
       - '.gitignore'
-  pull_request_target:
-    branches: [main]
-    types: [closed]
-    paths-ignore: *ignored-paths
 
 permissions: {}
 
 concurrency:
-  group: activity-${{ github.event_name }}-${{ github.event.number }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: activity-cd-${{ github.event.number }}
 
 jobs:
-  test:
-    name: Tests (${{ matrix.runner }})
-    if: github.event_name == 'pull_request'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-22.04, windows-latest]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install pinned Rust toolchain
-        run: rustup toolchain install
-      - name: Test
-        run: cargo test --locked --all-targets
-
   verify-ci:
     name: Verify premerge CI
-    if: github.event_name == 'pull_request_target' && github.event.pull_request.merged
+    if: github.event.pull_request.merged
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -57,7 +33,7 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           for attempt in {1..100}; do
-            runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci-cd.yml/runs" \
+            runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
               -f event=pull_request -f head_sha="$PR_HEAD_SHA" -F per_page=100)
             result=$(jq -r --arg title "CI PR #$PR_NUMBER" '
               [.workflow_runs[] | select(.display_title == $title)]
