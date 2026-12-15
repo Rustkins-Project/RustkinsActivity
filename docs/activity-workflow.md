@@ -62,8 +62,10 @@ La validation d'une Task/US suit les règles de RustkinsDocs/Azure Boards ; les 
 
 ## 6. Publication Git : politique hybride retenue
 
-- Les fiches sous `activities/**` sont poussées directement sur `main` après validation locale. Les modifications structurelles (`schemas/`, `templates/`, `docs/`, `README.md`, scripts, hooks) passent par une branche dédiée et une PR avec revue humaine.
-- La CI teste les PR vers `main` sur Linux et Windows. GitHub ignore les PR qui touchent uniquement aux fiches, à `docs/`, au `README.md` ou à `.gitignore`.
+- Les membres de `rustkins-team` poussent les fiches sous `activities/**` directement sur `main` après validation locale. Les modifications structurelles (`schemas/`, `templates/`, `docs/`, `README.md`, scripts, hooks) passent par une branche dédiée et une PR avec revue humaine.
+- Sur `main`, la fusion standard utilise le squash et requiert le check GitHub Actions `Validate RustkinsActivity`. Un push de fiches sur `main` ne rend pas les PR existantes obsolètes pour ce check.
+- Le check exécute les tests Rust sur Linux et Windows lorsque la PR modifie des fichiers utiles au build ou à la validation. Une PR qui touche uniquement aux fiches, à `docs/`, au `README.md` ou à `.gitignore` passe le check de chemins sans lancer les tests Rust.
+- GitHub applique l’exception de push direct à l’équipe entière. La publication des releases vérifie la réussite des tests même lorsqu’un membre utilise cette exception pour fusionner une PR.
 - Après la fusion d’une PR couverte par la CI, la CD vérifie que les tests de son dernier commit ont réussi. Elle compile le commit fusionné et publie deux releases x86-64, `pr-<numéro>-linux-x86_64` (`.tar.gz`) et `pr-<numéro>-windows-x86_64` (`.zip`). Les publications directes de fiches ne déclenchent aucun workflow.
 - Un clone RustkinsActivity par développeur, partagé par Codex et Claude Code. Préparation des brouillons **en dehors du clone** ; verrou interprocessus **court**, unique au clone, détenu pour toute la transaction `fetch/pull → application → validation → commit → push → confirmation`. Pas de pull automatique toutes les minutes.
 - Ne pas éditer directement le clone pour les opérations ordinaires. Prévalidation hors verrou ; sous verrou, vérifier un état Git utilisable, récupérer `origin/main`, effectuer le fast-forward, contrôler la version ciblée, appliquer l'opération, stage ciblé, valider puis commit et push immédiat.
