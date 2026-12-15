@@ -1,10 +1,9 @@
 name: RustkinsActivity CD
-run-name: "CD PR #${{ github.event.number || inputs.pr_number }}"
+run-name: "CD ${{ inputs.pr_number && format('PR #{0}', inputs.pr_number) || github.sha }}"
 
 on:
-  pull_request_target:
+  push:
     branches: [main]
-    types: [closed]
     # Keep these paths in sync with ci.yml.
     paths-ignore:
       - 'activities/**'
@@ -20,15 +19,10 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: activity-cd-${{ github.event.number || inputs.pr_number }}
-
 jobs:
   verify-ci:
     name: Verify premerge CI
-    if: >-
-      github.event.pull_request.merged ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.ref == 'refs/heads/main' && !github.event.deleted
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -37,30 +31,53 @@ jobs:
     outputs:
       publish: ${{ steps.ci.outputs.publish }}
       merge-sha: ${{ steps.ci.outputs.merge-sha }}
+      pr-number: ${{ steps.ci.outputs.pr-number }}
     steps:
       - name: Verify CI for the merged PR head
         id: ci
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.number || inputs.pr_number }}
+          INPUT_PR_NUMBER: ${{ inputs.pr_number }}
         run: |
-          if [[ ! "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
-            echo '::error::Expected a positive pull request number.'
-            exit 1
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if [[ ! "$INPUT_PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+              echo '::error::Expected a positive pull request number.'
+              exit 1
+            fi
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$INPUT_PR_NUMBER")
+          else
+            # The merge can reach main before GitHub indexes its pull request.
+            for attempt in {1..5}; do
+              prs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls")
+              pr=$(jq -c --arg sha "$GITHUB_SHA" '
+                map(select(.merged_at and .base.ref == "main" and .merge_commit_sha == $sha))
+                | .[0] // empty' <<< "$prs")
+              if [[ -n "$pr" ]]; then
+                break
+              fi
+              sleep 4
+            done
+            if [[ -z "$pr" ]]; then
+              echo "No merged pull request found for $GITHUB_SHA."
+              exit 0
+            fi
           fi
-          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
-          if ! jq -e '.merged and .base.ref == "main"' <<< "$pr" >/dev/null; then
-            echo "::error::PR #$PR_NUMBER must already be merged into main."
+          pr_number=$(jq -er '.number' <<< "$pr")
+          if ! jq -e '.merged_at and .base.ref == "main"' <<< "$pr" >/dev/null; then
+            echo "::error::PR #$pr_number must already be merged into main."
             exit 1
           fi
           pr_head_sha=$(jq -er '.head.sha' <<< "$pr")
           merge_sha=$(jq -er '.merge_commit_sha' <<< "$pr")
-          echo "merge-sha=$merge_sha" >> "$GITHUB_OUTPUT"
+          {
+            echo "merge-sha=$merge_sha"
+            echo "pr-number=$pr_number"
+          } >> "$GITHUB_OUTPUT"
 
           for attempt in {1..100}; do
             runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
               -f event=pull_request -f head_sha="$pr_head_sha" -F per_page=100)
-            run=$(jq -c --arg title "CI PR #$PR_NUMBER" '
+            run=$(jq -c --arg title "CI PR #$pr_number" '
               [.workflow_runs[] | select(.display_title == $title)]
               | max_by(.run_number)' <<< "$runs")
             result=$(jq -r '
@@ -88,19 +105,19 @@ jobs:
                 ;;
               missing)
                 if (( attempt >= 5 )); then
-                  echo "::error::No CI run found for PR #$PR_NUMBER at $pr_head_sha."
+                  echo "::error::No CI run found for PR #$pr_number at $pr_head_sha."
                   exit 1
                 fi
                 ;;
               pending) ;;
               *)
-                echo "::error::CI for PR #$PR_NUMBER concluded with $result."
+                echo "::error::CI for PR #$pr_number concluded with $result."
                 exit 1
                 ;;
             esac
             sleep 15
           done
-          echo "::error::Timed out waiting for CI for PR #$PR_NUMBER."
+          echo "::error::Timed out waiting for CI for PR #$pr_number."
           exit 1
 
   build:
@@ -116,6 +133,8 @@ jobs:
   release:
     name: Publish GitHub releases
     needs: [verify-ci, build]
+    concurrency:
+      group: activity-release-${{ needs.verify-ci.outputs.pr-number }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -128,7 +147,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.number || inputs.pr_number }}
+          PR_NUMBER: ${{ needs.verify-ci.outputs.pr-number }}
           MERGE_SHA: ${{ needs.verify-ci.outputs.merge-sha }}
         run: |
           assets=(dist/linux-x86_64/rustkins-activity-linux-x86_64.tar.gz
