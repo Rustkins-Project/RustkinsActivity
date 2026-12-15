@@ -14,29 +14,31 @@ Chaque développeur utilise **un clone RustkinsActivity partagé entre ses agent
 
 Pour un usage courant avec les agents, privilégier [l'installateur RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills#installation-windows-et-linux), qui configure le profil humain, les chemins, le hook Git et les deux skills.
 
-Pour initialiser ou contrôler manuellement le clone :
+Pour initialiser ou contrôler manuellement le clone (`cargo activity` est un alias de `cargo run --quiet --`, défini dans `.cargo/config.toml`) :
 
 ```bash
 cargo test
-cargo run -- setup
-cargo run -- validate
-cargo run -- validate --staged
+cargo activity setup
+cargo activity validate
+cargo activity validate --staged
 ```
 
-`setup` configure `core.hooksPath=.githooks` dans ce clone **sans écraser un hook personnalisé existant**. Lors d'un commit, le hook pré-commit valide le contenu **indexé**, indépendamment des modifications non indexées. L'absence de CI serveur signifie que les hooks restent une convention locale : les agents ne doivent jamais les contourner.
+`setup` configure `core.hooksPath=.githooks` dans ce clone **sans écraser un hook personnalisé existant**. Lors d'un commit, le hook pré-commit compile avec Cargo le validateur issu de l'index Git et valide le contenu indexé, indépendamment des modifications non indexées. Ce hook s'applique aussi aux publications de fiches depuis un binaire de release. La CI GitHub teste les changements de code sur Linux et Windows avant la fusion des PR.
 
 ## Commandes de la CLI
 
-Les commandes suivantes s'exécutent depuis le clone RustkinsActivity, avec le même dossier de brouillons pour Codex et Claude Code.
+Les commandes suivantes s'exécutent depuis le clone RustkinsActivity. Le [binaire de release `rustkins-activity`](https://github.com/Rustkins-Project/RustkinsActivity/releases) accepte les mêmes sous-commandes que `cargo activity`. La CLI lit `profile`, `author` et `drafts_dir` dans `~/.rustkins-skills/config.json`, créé par [l'installateur RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills#installation-windows-et-linux). Pour utiliser un autre fichier, passer `--config <fichier>`. `--drafts-dir` et `--profile` restent des options explicites prioritaires. Sans configuration, ces options restent nécessaires. `validate` et `setup` fonctionnent sans configuration.
+
+Le JSON passé à `prepare-create` peut omettre `profile` et `author` si la configuration les fournit. La CLI les renseigne depuis le fichier et rejette une valeur contradictoire.
 
 ```text
-cargo run -- discover --drafts-dir <dossier> --profile <Timothy|Alexis|Loick>
-cargo run -- prepare-create --drafts-dir <dossier> --input <creation.json>
-cargo run -- prepare-patch --drafts-dir <dossier> --input <modification.json>
-cargo run -- publish --drafts-dir <dossier> <operation_id>
-cargo run -- recover --drafts-dir <dossier>
-cargo run -- validate [--staged]
-cargo run -- setup
+cargo activity discover
+cargo activity prepare-create --input <creation.json>
+cargo activity prepare-patch --input <modification.json>
+cargo activity publish <operation_id>
+cargo activity recover
+cargo activity validate [--staged]
+cargo activity setup
 ```
 
 L'agent recherche les brouillons et activités **avant toute création** et reprend automatiquement une intervention correspondante si elle est clairement identifiable. Les commandes `prepare-*` enregistrent une intention sans modifier le clone ; `publish` applique, valide, committe et pousse cette intention sur `origin/main` sous verrou local. `recover` traite les publications interrompues. **Seule la confirmation distante vaut publication réussie.**

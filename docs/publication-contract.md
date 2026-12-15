@@ -81,7 +81,7 @@ Les conflits s'appliquent à **tout le patch** : une référence compatible n'es
 3. `git fetch origin main`, puis `git pull --ff-only` uniquement dans un working tree propre et synchronisable ; **pas de pull automatique toutes les minutes**.
 4. Relire la fiche cible et le `blob_sha`. Si la version a avancé, **réévaluer seulement l'applicabilité des opérations ciblées**, pas la recherche sémantique de doublons.
 5. Appliquer **une opération** à **un fichier** ; ajouter à l'index seulement le chemin attendu. Contrôler YAML, JSON Schema, sections Markdown, unicité ID/chemin, dates, statut terminal, identité/profil et modifications indexées.
-6. Commettre avec le hook local `pre-commit` activé via `cargo run -- setup`. Le commit inclut le marqueur `Rustkins-Activity-Operation: <operation_id>` pour la récupération.
+6. Commettre avec le hook local `pre-commit` activé via `cargo activity setup`. Le commit inclut le marqueur `Rustkins-Activity-Operation: <operation_id>` pour la récupération.
 7. Pousser immédiatement vers `origin/main`. Si le push est rejeté par avance concurrente entre développeurs, `fetch`, revérifier et **reconstruire** le commit depuis le brouillon sur la nouvelle tête si les changements restent applicables ; au plus trois tentatives.
 8. Confirmer que le commit résultant est bien dans l'historique de `origin/main` avant de marquer `published`, puis libérer le verrou dans tous les chemins de sortie.
 
