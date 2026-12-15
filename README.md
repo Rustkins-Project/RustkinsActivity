@@ -23,13 +23,13 @@ cargo activity validate
 cargo activity validate --staged
 ```
 
-`setup` configure `core.hooksPath=.githooks` dans ce clone **sans écraser un hook personnalisé existant**. Lors d'un commit, le hook pré-commit valide le contenu **indexé**, indépendamment des modifications non indexées. L'absence de CI serveur signifie que les hooks restent une convention locale : les agents ne doivent jamais les contourner.
+`setup` configure `core.hooksPath=.githooks` dans ce clone **sans écraser un hook personnalisé existant**. Lors d'un commit, le hook pré-commit compile avec Cargo le validateur issu de l'index Git et valide le contenu indexé, indépendamment des modifications non indexées. Ce hook s'applique aussi aux publications de fiches depuis un binaire de release. La CI GitHub teste les changements de code sur Linux et Windows avant la fusion des PR.
 
 ## Commandes de la CLI
 
-Les commandes suivantes s'exécutent depuis le clone RustkinsActivity. La CLI lit `profile`, `author` et `drafts_dir` dans `~/.rustkins-skills/config.json`, créé par [l'installateur RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills#installation-windows-et-linux). Pour utiliser un autre fichier, passer `--config <fichier>` ; `--drafts-dir` et `--profile` restent des options explicites prioritaires. Sans configuration, ces options restent nécessaires. `validate` et `setup` n'ont pas besoin de configuration.
+Les commandes suivantes s'exécutent depuis le clone RustkinsActivity. Le [binaire de release `rustkins-activity`](https://github.com/Rustkins-Project/RustkinsActivity/releases) accepte les mêmes sous-commandes que `cargo activity`. La CLI lit `profile`, `author` et `drafts_dir` dans `~/.rustkins-skills/config.json`, créé par [l'installateur RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills#installation-windows-et-linux). Pour utiliser un autre fichier, passer `--config <fichier>`. `--drafts-dir` et `--profile` restent des options explicites prioritaires. Sans configuration, ces options restent nécessaires. `validate` et `setup` fonctionnent sans configuration.
 
-Le lanceur installé sous `~/.rustkins-skills/shared/activity.py` lit aussi `activity_clone` dans ce même fichier, puis exécute la CLI depuis le bon clone. Les agents l'appellent avec `python` (Windows) ou `python3` (Linux) depuis n'importe quel dossier. Le JSON passé à `prepare-create` peut omettre `profile` et `author` : la CLI les renseigne depuis la configuration et rejette une valeur contradictoire.
+Le JSON passé à `prepare-create` peut omettre `profile` et `author` si la configuration les fournit. La CLI les renseigne depuis le fichier et rejette une valeur contradictoire.
 
 ```text
 cargo activity discover
