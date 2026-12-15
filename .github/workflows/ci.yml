@@ -5,12 +5,6 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
-    # Keep these paths in sync with cd.yml.
-    paths-ignore:
-      - 'activities/**'
-      - 'docs/**'
-      - 'README.md'
-      - '.gitignore'
 
 permissions: {}
 
@@ -19,8 +13,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect build inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      run-tests: ${{ steps.diff.outputs.run-tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Compare the PR merge commit with its base
+        id: diff
+        run: |
+          # Keep the ignored paths in sync with cd.yml.
+          if git diff --quiet HEAD^1 HEAD -- . \
+            ':(exclude)activities/**' ':(exclude)docs/**' ':(exclude)README.md' ':(exclude).gitignore'; then
+            echo 'run-tests=false' >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              exit "$status"
+            fi
+            echo 'run-tests=true' >> "$GITHUB_OUTPUT"
+          fi
+
   test:
     name: Tests (${{ matrix.runner }})
+    needs: changes
+    if: needs.changes.outputs.run-tests == 'true'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     permissions:
@@ -37,3 +61,22 @@ jobs:
         run: rustup toolchain install
       - name: Test
         run: cargo test --locked --all-targets
+
+  merge-check:
+    name: Validate RustkinsActivity
+    needs: [changes, test]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check premerge results
+        env:
+          DIFF_RESULT: ${{ needs.changes.result }}
+          RUN_TESTS: ${{ needs.changes.outputs.run-tests }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          case "$DIFF_RESULT:$RUN_TESTS:$TEST_RESULT" in
+            success:true:success|success:false:skipped) exit 0 ;;
+          esac
+          echo '::error::The file check or Rust tests did not pass.'
+          exit 1
