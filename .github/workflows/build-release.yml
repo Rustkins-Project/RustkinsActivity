@@ -1,0 +1,57 @@
+name: Build RustkinsActivity release archives
+
+on:
+  workflow_call:
+    inputs:
+      merge-sha:
+        description: Commit merged into main
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  package:
+    name: Build (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            platform: linux-x86_64
+            archive: rustkins-activity-linux-x86_64.tar.gz
+          - runner: windows-latest
+            platform: windows-x86_64
+            archive: rustkins-activity-windows-x86_64.zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out the merged commit from main
+        shell: bash
+        env:
+          MERGE_SHA: ${{ inputs.merge-sha }}
+        run: |
+          git merge-base --is-ancestor "$MERGE_SHA" HEAD
+          git checkout --detach "$MERGE_SHA"
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Build release binary
+        run: cargo build --locked --release --bin rustkins-activity
+      - name: Package Linux binary
+        if: runner.os == 'Linux'
+        run: tar -czf rustkins-activity-linux-x86_64.tar.gz -C target/release rustkins-activity
+      - name: Package Windows binary
+        if: runner.os == 'Windows'
+        run: Compress-Archive -LiteralPath target/release/rustkins-activity.exe -DestinationPath rustkins-activity-windows-x86_64.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.platform }}
+          path: ${{ matrix.archive }}
+          if-no-files-found: error
