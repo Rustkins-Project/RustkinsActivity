@@ -8,7 +8,9 @@ RustkinsActivity **ne remplace pas Azure Boards** (backlog, états et sprints), 
 
 ## Démarrage pour un développeur
 
-Prérequis : Git et Rust/Cargo installés, accès GitHub à ce dépôt ; sur Windows, une chaîne de compilation adaptée à la cible Rust (MSVC + Windows SDK ou MinGW). Chaque développeur utilise **un clone RustkinsActivity partagé entre ses agents**, sur `main`, et un répertoire persistant de brouillons **hors du clone**.
+Installez Git et [rustup](https://rustup.rs/) et vérifiez votre accès GitHub à ce dépôt. À la première commande `cargo` dans le clone, rustup installe la version de Rust fixée dans `rust-toolchain.toml`. Sur Windows, installez aussi une chaîne de compilation adaptée à la cible Rust (MSVC + Windows SDK ou MinGW).
+
+Chaque développeur utilise **un clone RustkinsActivity partagé entre ses agents**, sur `main`, et un répertoire persistant de brouillons **hors du clone**.
 
 Pour un usage courant avec les agents, privilégier [l'installateur RustkinsSkills](https://github.com/Rustkins-Project/RustkinsSkills#installation-windows-et-linux), qui configure le profil humain, les chemins, le hook Git et les deux skills.
 
